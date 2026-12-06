@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEFL Dictionary</title>
+<meta name="description" content="Offline dictionary, flashcards, quizzes, methods timeline and mock exams for the Master 1 TEFL course.">
+<meta name="theme-color" content="#1F4E5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TEFL Dictionary">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* VOICE: a calm pocket reference for students — clear, quick, no clutter.
+   IDEA: a printed pocket dictionary: headwords in bold serif, thumb-index A–Z tabs, a ribbon bookmark.
+   PICTURE: the working list itself; the timeline is a printed chronology with a spine.
+   COLOUR and TYPE: course teal #1F4E5F with an amber ribbon on warm paper; serif headwords, system sans UI (no web fonts, so it works offline).
+   LAYOUT: app shell — header with search, content column up to 760px, bottom tab bar on phones, side rail above 900px. */
+:root{--bg:#FBF8F2;--paper:#FFFFFF;--ink:#1B2A30;--soft:#55666C;--line:#E3DDD0;--teal:#1F4E5F;--teal2:#2C6A7F;--tint:#E8F0F2;--amber:#D4902F;--amber2:#FBF1E1;--ok:#2E7D4F;--bad:#B23B3B;--okbg:#E5F3EA;--badbg:#F8E4E4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E1C21;--paper:#14262C;--ink:#E7EEF0;--soft:#9DB0B6;--line:#24393F;--teal:#7FC3D6;--teal2:#9AD3E3;--tint:#1A3138;--amber:#E9A94B;--amber2:#2B2416;--ok:#6CC08B;--bad:#EE7B7B;--okbg:#16301F;--badbg:#3A1C1C;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0E1C21;--paper:#14262C;--ink:#E7EEF0;--soft:#9DB0B6;--line:#24393F;--teal:#7FC3D6;--teal2:#9AD3E3;--tint:#1A3138;--amber:#E9A94B;--amber2:#2B2416;--ok:#6CC08B;--bad:#EE7B7B;--okbg:#16301F;--badbg:#3A1C1C;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Charter,"Book Antiqua",Georgia,serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+:root[data-theme=dark] .top{background:#12313A}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .top{background:#12313A}}
+.top-row{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;flex:1}
+.brand svg{flex:none}
+.brand h1{margin:0;font-size:21px;line-height:1.1;font-weight:700;letter-spacing:.01em}
+.brand small{display:block;font-size:12.5px;opacity:.8;font-weight:400}
+.ibtn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;white-space:nowrap}
+.ibtn:hover{background:rgba(255,255,255,.12)}
+.status{font-size:12px;opacity:.85;white-space:nowrap}
+@media (max-width:520px){.status{display:none}}
+</style>
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#fff" fill-opacity=".12"/><path d="M17 9 6 7.5v17L17 26z" fill="#FAF7F0"/><path d="M17 9l11-1.5v17L17 26z" fill="#ECE6D8"/><path d="M24.5 6h2.6v7.5l-1.3-1.1-1.3 1.1z" fill="#D4902F"/></svg>
+      <div><h1 class="serif">TEFL Dictionary</h1><small>Master 1 Didactics · University Center of Barika</small></div>
+    </div>
+    <span class="status" id="netStatus"></span>
+    <button class="ibtn" id="installBtn" type="button">Install</button>
+  </div>
+</header>
+
+<style>
+.shell{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media (min-width:900px){.shell{grid-template-columns:200px minmax(0,1fr);gap:28px;padding:0 24px}}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;color:var(--soft);text-decoration:none;font-size:11.5px;min-height:56px;justify-content:center}
+.tabs a svg{width:22px;height:22px}
+.tabs a[aria-current=page]{color:var(--teal);font-weight:700}
+.tabs a[aria-current=page] svg{stroke:var(--amber)}
+@media (min-width:900px){.tabs{position:sticky;top:96px;align-self:start;grid-template-columns:1fr;border:0;background:transparent;padding:24px 0 0;gap:4px}
+ .tabs a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:10px 14px;border-radius:10px;min-height:44px}
+ .tabs a[aria-current=page]{background:var(--tint)}}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:780px;width:100%}
+@media (min-width:900px){main{padding:24px 0 64px}}
+.view[hidden]{display:none}
+h2.vt{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:4px 0 6px;font-weight:700;text-wrap:balance}
+p.lede{margin:0 0 16px;color:var(--soft)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:15px;font-weight:600}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+:root[data-theme=dark] .btn.primary{color:#0E1C21}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{color:#0E1C21}}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:8px 12px;font-size:16px;max-width:100%}
+.muted{color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<div class="shell">
+<nav class="tabs" aria-label="Sections">
+  <a href="#dictionary" data-v="dictionary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Dictionary</a>
+  <a href="#flashcards" data-v="flashcards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>Flashcards</a>
+  <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg>Quiz</a>
+  <a href="#timeline" data-v="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><circle cx="12" cy="6" r="2.2"/><circle cx="12" cy="13" r="2.2"/><circle cx="12" cy="19.5" r="1.6"/><path d="M14.5 6H20M4 13h5.5"/></svg>Timeline</a>
+  <a href="#exams" data-v="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13l2 2 4-4M9 19h8"/></svg>Mock exams</a>
+</nav>
+<main id="main">
+
+<style>
+.search{position:sticky;top:calc(env(safe-area-inset-top) + 66px);z-index:10;background:var(--bg);padding:8px 0 8px;margin:-8px 0 0}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.sbox:focus-within{border-color:var(--teal)}
+.sbox input{flex:1;border:0;background:transparent;padding:12px 0;font-size:16px;outline:none}
+.sbox input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sbox button{border:0;background:transparent;color:var(--soft);font-size:22px;line-height:1;padding:6px;min-width:36px;min-height:36px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-size:14px;min-height:38px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+:root[data-theme=dark] .chip[aria-pressed=true]{color:#0E1C21}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{color:#0E1C21}}
+.chip select{border:0;min-height:0;padding:0;background:transparent;font-size:14px}
+.az{display:flex;gap:2px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.az::-webkit-scrollbar{display:none}
+.az button{flex:none;width:34px;height:36px;border:0;border-radius:8px;background:transparent;font-weight:700;color:var(--teal);font-family:"Iowan Old Style",Georgia,serif;font-size:16px}
+.az button:disabled{color:var(--line);cursor:default}
+.az button:not(:disabled):hover{background:var(--tint)}
+.count{font-size:13px;color:var(--soft);margin:6px 0 0}
+.letter{font-family:"Iowan Old Style",Georgia,serif;font-size:30px;font-weight:700;color:var(--amber);margin:22px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.entry{position:relative;padding:14px 48px 14px 0;border-bottom:1px solid var(--line)}
+.entry h3{margin:0 0 3px;font-family:"Iowan Old Style","Palatino Linotype",Charter,Georgia,serif;font-size:19px;line-height:1.25;color:var(--teal)}
+.entry p{margin:0 0 6px}
+.wk{display:inline-flex;gap:6px;flex-wrap:wrap}
+.wk button{border:0;background:var(--tint);color:var(--teal);border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:600;min-height:28px}
+.star{position:absolute;right:0;top:10px;width:44px;height:44px;border:0;background:transparent;color:var(--line);font-size:24px;line-height:1}
+.star[aria-pressed=true]{color:var(--amber)}
+mark{background:var(--amber2);color:inherit;border-radius:3px;padding:0 1px}
+.empty{padding:40px 0;text-align:center;color:var(--soft)}
+</style>
+<section class="view" id="v-dictionary" aria-labelledby="t-dict">
+  <h2 class="vt serif sr" id="t-dict">Dictionary</h2>
+  <div class="search">
+    <label class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="sr">Search terms and definitions</span>
+      <input id="q" type="search" placeholder="Search 262 terms and definitions…" autocomplete="off" enterkeyhint="search">
+      <button type="button" id="qClear" aria-label="Clear search" hidden>×</button></label>
+    <div class="filters" id="filters" role="group" aria-label="Filter">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="s1" aria-pressed="false">Semester 1</button>
+      <button class="chip" data-f="s2" aria-pressed="false">Semester 2</button>
+      <button class="chip" data-f="star" aria-pressed="false">★ Starred</button>
+      <label class="chip" id="weekChip"><span class="sr">Week</span><select id="weekSel" aria-label="Filter by week"></select></label>
+    </div>
+    <div class="az" id="az" aria-label="Jump to letter"></div>
+  </div>
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+</section>
+
+<style>
+.deckbar{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-bottom:14px}
+.fc{position:relative;min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 22px;border-radius:18px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.35);cursor:pointer;user-select:none;transition:transform .18s ease}
+.fc:active{transform:scale(.99)}
+.fc::before{content:"";position:absolute;right:26px;top:-1px;width:16px;height:46px;background:var(--amber);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.fc .side{font-size:12px;letter-spacing:.06em;color:var(--soft);margin-bottom:14px}
+.fc .front{font-family:"Iowan Old Style","Palatino Linotype",Charter,Georgia,serif;font-size:clamp(26px,6vw,36px);line-height:1.15;color:var(--teal);font-weight:700;text-wrap:balance}
+.fc .back{font-size:18px;line-height:1.5;max-width:52ch}
+.fc .hint{position:absolute;bottom:14px;font-size:13px;color:var(--soft)}
+.fcbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fcbtns .again{border-color:var(--bad);color:var(--bad)}
+.fcbtns .know{border-color:var(--ok);color:var(--ok)}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 6px}
+.prog i{display:block;height:100%;background:var(--amber);width:0;transition:width .25s}
+.fcmeta{display:flex;justify-content:space-between;font-size:13.5px;color:var(--soft);gap:10px;flex-wrap:wrap}
+</style>
+<section class="view" id="v-flashcards" hidden aria-labelledby="t-fc">
+  <h2 class="vt serif" id="t-fc">Flashcards</h2>
+  <p class="lede">Tap the card to flip it. Sort each card into “I know it” or “Still learning”; your progress stays on this phone.</p>
+  <div class="deckbar">
+    <select id="fcDeck" aria-label="Choose a deck"></select>
+    <div class="row"><button class="btn" id="fcDir" type="button" title="Swap front and back">Term first</button><button class="btn" id="fcShuffle" type="button">Shuffle</button></div>
+  </div>
+  <div id="fcBox"></div>
+</section>
+
+<style>
+.qsetup{display:grid;gap:12px;padding:18px}
+.qsetup label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.qq{padding:20px 18px}
+.qq .qn{font-size:13px;color:var(--soft);margin-bottom:8px}
+.qq .prompt{font-size:19px;line-height:1.45;margin:0 0 16px}
+.qq .prompt.term{font-family:"Iowan Old Style",Georgia,serif;font-size:26px;font-weight:700;color:var(--teal)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px;min-height:48px;font-size:15.5px;line-height:1.4;display:flex;gap:10px}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--teal);display:inline-grid;place-items:center;font-size:13px}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{margin:14px 0 0;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.score{font-size:clamp(44px,12vw,72px);font-weight:800;color:var(--teal);line-height:1;font-family:"Iowan Old Style",Georgia,serif}
+.review{margin:14px 0 0;padding:0;list-style:none}
+.review li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.review li b{color:var(--teal)}
+</style>
+<section class="view" id="v-quiz" hidden aria-labelledby="t-quiz">
+  <h2 class="vt serif" id="t-quiz">Quiz</h2>
+  <p class="lede">Multiple-choice questions built from the course glossary. Choose a deck, a length and a direction.</p>
+  <div id="quizBox"></div>
+</section>
+
+<style>
+.tl{position:relative;margin:8px 0 0;padding:0;list-style:none}
+.tl::before{content:"";position:absolute;left:86px;top:6px;bottom:6px;width:3px;background:var(--teal);opacity:.25;border-radius:3px}
+@media (max-width:520px){.tl::before{left:70px}}
+.tl li{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);gap:28px;padding:0 0 16px}
+@media (max-width:520px){.tl li{grid-template-columns:58px minmax(0,1fr);gap:24px}}
+.tl .yr{text-align:right;font-weight:800;color:var(--teal);font-size:15px;line-height:1.25;padding-top:12px;font-variant-numeric:tabular-nums}
+.tl .dot{position:absolute;left:79px;top:14px;width:17px;height:17px;border-radius:50%;background:var(--paper);border:3px solid var(--teal)}
+@media (max-width:520px){.tl .dot{left:63px}}
+.tl li.ms .dot{width:11px;height:11px;left:82px;top:17px;border-color:var(--amber);background:var(--amber)}
+@media (max-width:520px){.tl li.ms .dot{left:66px}}
+.tl details{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.tl li.ms details{background:transparent;border-style:dashed}
+.tl summary{list-style:none;cursor:pointer;padding:11px 14px;display:grid;gap:2px}
+.tl summary::-webkit-details-marker{display:none}
+.tl summary strong{font-family:"Iowan Old Style",Georgia,serif;font-size:18px;color:var(--teal);line-height:1.25}
+.tl summary span{font-size:13.5px;color:var(--soft)}
+.tl .body{padding:0 14px 14px;font-size:15px}
+.tl .body dl{margin:0;display:grid;gap:8px}
+.tl .body dt{font-size:12.5px;font-weight:700;color:var(--amber)}
+.tl .body dd{margin:0}
+.tl details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--soft);margin:0 0 16px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:3px solid var(--teal);background:var(--paper)}
+.legend span.m::before{border-color:var(--amber);background:var(--amber);width:9px;height:9px}
+</style>
+<section class="view" id="v-timeline" hidden aria-labelledby="t-tl">
+  <h2 class="vt serif" id="t-tl">Timeline of methods</h2>
+  <p class="lede">From Grammar-Translation to the post-method era. Tap an entry for the people, the beliefs about language and learning, typical techniques and what survives today.</p>
+  <div class="legend"><span>Method or approach</span><span class="m">Key milestone</span></div>
+  <ol class="tl" id="tl"></ol>
+</section>
+
+<style>
+.exgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.exc{text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--paper);display:grid;gap:4px;min-height:96px}
+.exc:hover{border-color:var(--teal)}
+.exc strong{font-family:"Iowan Old Style",Georgia,serif;font-size:18px;color:var(--teal)}
+.exc span{font-size:13.5px;color:var(--soft)}
+.exc em{font-style:normal;font-size:13px;font-weight:700;color:var(--amber)}
+.semh{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
+.exhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}
+.part{margin:22px 0 10px;font-weight:800;color:var(--teal);font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.part span{color:var(--soft);font-weight:600;font-size:13.5px}
+.eq{padding:14px 16px;margin-bottom:10px}
+.eq p{margin:0 0 10px;font-size:16px}
+.eq .opts{gap:8px}
+.tfb{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:320px}
+.tfb button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-weight:700}
+.tfb button[aria-pressed=true]{border-color:var(--teal);background:var(--tint);color:var(--teal)}
+.tfb button.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.tfb button.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.opt[aria-pressed=true]{border-color:var(--teal);background:var(--tint)}
+.eq .opt.right{border-color:var(--ok);background:var(--okbg)}
+.eq .opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.expl{margin:10px 0 0;font-size:14.5px;padding:10px 12px;border-radius:10px;background:var(--amber2)}
+.essay{padding:14px 16px;margin-bottom:10px}
+.essay summary{cursor:pointer;font-weight:700;color:var(--teal);margin-top:8px;min-height:32px}
+.essay ul{margin:8px 0 0;padding-left:20px}
+.result{padding:18px;margin:16px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--amber2);border-color:transparent}
+.note{font-size:13.5px;color:var(--soft);margin:16px 0 0}
+</style>
+<section class="view" id="v-exams" hidden aria-labelledby="t-ex">
+  <div id="exBox"></div>
+</section>
+
+</main>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,20,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .panel{background:var(--paper);width:min(560px,100%);border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media (min-width:600px){.sheet{align-items:center}.sheet .panel{border-radius:18px}}
+.panel h2{margin:0 0 6px;font-size:24px}
+.panel h3{margin:18px 0 6px;font-size:16px;color:var(--teal)}
+.panel ol{margin:0;padding-left:22px}
+.panel li{margin:4px 0}
+</style>
+<div class="sheet" id="installSheet" hidden role="dialog" aria-modal="true" aria-labelledby="ins-t">
+  <div class="panel">
+    <h2 class="serif" id="ins-t">Install on your phone</h2>
+    <p class="muted" style="margin:0">Once installed, the dictionary opens from your home screen like an app and works without internet.</p>
+    <div id="insNative"></div>
+    <h3>Android (Chrome)</h3>
+    <ol><li>Open this page’s link in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu (top right).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.</li></ol>
+    <h3>iPhone (Safari)</h3>
+    <ol><li>Open this page’s link in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+    <p class="note">Open the app once while you are online; after that it works offline. Your stars, flashcard progress and best scores are saved on your phone only.</p>
+    <div class="row" style="margin-top:16px"><button class="btn primary" id="insClose" type="button">Got it</button></div>
+  </div>
+</div>
+
+<script>
+window.APP = {"weeks":[{"n":1,"sem":1,"title":"An Introduction to TEFL"},{"n":2,"sem":1,"title":"Didactics, Pedagogy and the Didactic Triangle"},{"n":3,"sem":1,"title":"The Learner (1): Who Are Our Learners?"},{"n":4,"sem":1,"title":"The Learner (2): Learners as Individuals"},{"n":5,"sem":1,"title":"The Teacher: Roles, Qualities and Teacher Talk"},{"n":6,"sem":1,"title":"The Lesson: What Makes a Good Lesson?"},{"n":7,"sem":1,"title":"Approach, Method and Technique: Traditional and Humanistic Methods"},{"n":8,"sem":1,"title":"Communicative Methods: CLT, Task-Based Learning and Beyond"},{"n":9,"sem":1,"title":"Classroom Management (1): Organising the Classroom"},{"n":10,"sem":1,"title":"Classroom Management (2): Monitoring, Eliciting and Managing Behaviour"},{"n":11,"sem":1,"title":"Language Analysis for Teachers: Meaning, Form and Pronunciation"},{"n":12,"sem":1,"title":"Teaching Vocabulary"},{"n":13,"sem":1,"title":"Presenting Grammar: Context, Meaning, Form and Checking"},{"n":14,"sem":1,"title":"Practising New Language: From Controlled to Free Practice"},{"n":15,"sem":1,"title":"Errors, Mistakes and Corrective Feedback"},{"n":16,"sem":1,"title":"Semester 1 Review: The Didactic Triangle in Practice"},{"n":17,"sem":2,"title":"Teaching the Four Skills: An Overview"},{"n":18,"sem":2,"title":"Teaching Listening"},{"n":19,"sem":2,"title":"Teaching Reading"},{"n":20,"sem":2,"title":"Presenting Language through Texts"},{"n":21,"sem":2,"title":"Teaching Speaking"},{"n":22,"sem":2,"title":"Teaching Writing"},{"n":23,"sem":2,"title":"Teaching Pronunciation: Sounds, Stress, Rhythm and Intonation"},{"n":24,"sem":2,"title":"Integrating Skills"},{"n":25,"sem":2,"title":"Lesson Frameworks: PPP, ESA, TTT, TBL and IIO"},{"n":26,"sem":2,"title":"Lesson Planning: Aims, Anticipated Problems and the Written Plan"},{"n":27,"sem":2,"title":"Teaching Different Levels, Mixed-Ability Classes and Motivating Learners"},{"n":28,"sem":2,"title":"Planning Beyond the Lesson: Syllabus, Course Design and Schemes of Work"},{"n":29,"sem":2,"title":"ESP, EAP and Teaching Exam Classes"},{"n":30,"sem":2,"title":"Monitoring and Assessing Learning"},{"n":31,"sem":2,"title":"Choosing, Adapting and Using Teaching Resources and Technology"},{"n":32,"sem":2,"title":"Reflective Practice, Professional Development and Course Review"}],"terms":[{"t":"5Es","d":"Engage, Explore, Explain, Elaborate, Evaluate","w":[25]},{"t":"Accuracy / fluency","d":"Getting things right / getting meaning across in real time","w":[8]},{"t":"Accuracy vs fluency","d":"Producing language correctly vs producing it smoothly and naturally","w":[1]},{"t":"Acquisition vs learning","d":"Subconscious picking-up of language vs conscious study of it","w":[1]},{"t":"Action research","d":"Systematic inquiry by teachers into their own practice (plan, act, observe, reflect)","w":[32]},{"t":"Adaptation techniques","d":"Adding, deleting, modifying, simplifying, reordering","w":[31]},{"t":"Affective filter","d":"Emotional barrier that blocks acquisition (Krashen)","w":[4]},{"t":"Affixation","d":"Forming words with prefixes and suffixes","w":[12]},{"t":"Analytic / holistic scale","d":"Separate scores per criterion / one overall score","w":[30]},{"t":"Andragogy","d":"Theory of adult learning (Knowles): self-directed, experience-based, relevant, problem-centred","w":[3]},{"t":"Anticipated problems","d":"Specific predicted difficulties (linguistic, organisational, individual)","w":[26]},{"t":"Approach","d":"Theory of the nature of language and of language learning","w":[7]},{"t":"Aspect","d":"How an action is viewed: progressive or perfect","w":[13]},{"t":"Assessment / testing / evaluation","d":"Collecting evidence of learning / a specific instrument / judging a course or programme","w":[30]},{"t":"Assumptions","d":"Beliefs about learners' existing knowledge, to be checked","w":[26]},{"t":"Audio-Lingual Method","d":"Behaviourist method based on dialogues and pattern drills","w":[7]},{"t":"Authentic materials","d":"Real-world texts not written for learners","w":[31]},{"t":"Authentic text","d":"A text produced for real-world purposes, not for learners","w":[17]},{"t":"Automatisation","d":"Process by which language use becomes fast and effortless","w":[14]},{"t":"Backchaining","d":"Drilling a phrase from the end backwards","w":[7]},{"t":"Boardwork","d":"Planned use of the board to present and record language","w":[9]},{"t":"Bottom-up processing","d":"Building meaning from sounds, letters, words and grammar","w":[17]},{"t":"Buzz groups","d":"Small groups that discuss briefly before a whole-class discussion","w":[21]},{"t":"Can-do statement","d":"A description of what a learner is able to do with the language","w":[2,29]},{"t":"CCQ","d":"Concept-checking question","w":[11,12]},{"t":"CCQ / ICQ","d":"Concept-checking / instruction-checking question","w":[16]},{"t":"CEFR","d":"Common European Framework of Reference: six proficiency levels described by can-do statements","w":[1,2]},{"t":"CEFR levels","d":"A1–C2 descriptors of what learners can do","w":[27]},{"t":"Checking mechanics","d":"Brief initial monitoring to see that learners have understood the task","w":[10]},{"t":"Chunk","d":"A multi-word unit stored and used as a whole","w":[8]},{"t":"Chunk / multi-word unit","d":"Two or more words with a single meaning (bear in mind)","w":[12]},{"t":"Classroom management","d":"Organising the learning environment so that learning can happen","w":[9]},{"t":"CLIL","d":"Content and Language Integrated Learning","w":[8]},{"t":"CLIL / CBI","d":"Teaching a subject through a foreign language","w":[24]},{"t":"Close / intensive reading","d":"Careful reading for detailed understanding","w":[19]},{"t":"CLT","d":"Communicative Language Teaching: an approach aiming at communicative competence","w":[8]},{"t":"Co-operative learning","d":"Learners work together towards shared goals","w":[27]},{"t":"Cognate","d":"A word similar in form and meaning across languages","w":[19]},{"t":"Collocation","d":"Words that habitually occur together","w":[12]},{"t":"Communication strategy","d":"A technique for overcoming gaps (paraphrase, gesture, asking for help)","w":[21]},{"t":"Communicative competence","d":"Knowing how to use language appropriately in context (Hymes)","w":[8,16]},{"t":"Competency-based approach","d":"Curriculum framed around what learners can do in real situations","w":[28]},{"t":"Compound","d":"A word made by combining two or more words","w":[12]},{"t":"Comprehensible input","d":"Input just beyond the learner's level but still understandable (i + 1)","w":[2,5]},{"t":"Concept","d":"The core meaning of a word or structure","w":[11]},{"t":"Concept question (CCQ)","d":"A question that checks understanding of meaning","w":[13]},{"t":"Conferencing","d":"One-to-one discussion of a learner's writing","w":[22]},{"t":"Connected speech","d":"Features of natural speech: linking, elision, assimilation, weak forms","w":[18]},{"t":"Context / co-text","d":"The situation or surrounding text in which language occurs","w":[20]},{"t":"Contrastive analysis","d":"Comparing L1 and L2 to predict learner difficulties","w":[7,11]},{"t":"Controlled / freer practice","d":"Accuracy-focused vs fluency-focused practice","w":[6]},{"t":"Controlled practice","d":"Accuracy-focused practice with limited choice","w":[14]},{"t":"Correction code","d":"Symbols indicating error types so learners can self-correct","w":[22]},{"t":"Coursebook evaluation","d":"Judging a coursebook's suitability using explicit criteria","w":[31]},{"t":"CPD","d":"Continuing Professional Development","w":[32]},{"t":"Critical moments","d":"Starts, transitions, ends and unexpected events in a lesson","w":[10]},{"t":"Critical Period Hypothesis","d":"The idea that native-like acquisition becomes harder after a certain age","w":[3]},{"t":"Curriculum","d":"The overall educational plan of a programme","w":[28]},{"t":"Declarative / procedural knowledge","d":"Knowing the rule vs being able to use it automatically","w":[14]},{"t":"Decoding","d":"Recognising letters and words and converting them into meaning","w":[19]},{"t":"Deductive / inductive","d":"Rule-first vs examples-first approaches to presenting language","w":[2,13]},{"t":"Delayed feedback","d":"Language feedback given after a fluency activity","w":[21]},{"t":"Demonstration","d":"Showing how an activity works instead of explaining it","w":[9]},{"t":"Developmental error","d":"An error made by learners of all L1 backgrounds as part of learning","w":[11]},{"t":"Diagnostic interview","d":"A conversation used to find out about a learner's background, level and needs","w":[3]},{"t":"Dictogloss","d":"Listening and collaborative text reconstruction (Wajnryb)","w":[18]},{"t":"Didactic contract","d":"Implicit expectations between teacher and learners about roles towards knowledge (Brousseau)","w":[2,16]},{"t":"Didactic transposition","d":"Transformation of expert knowledge into knowledge to be taught and taught knowledge (Chevallard)","w":[2]},{"t":"Didactic triangle","d":"Model of teacher, learner and knowledge linked by teaching, training and learning (Houssaye)","w":[2,16]},{"t":"Didactics","d":"The study of how a specific subject is taught and learned","w":[2]},{"t":"Differentiation","d":"Planning tasks and support so all learners can progress","w":[27]},{"t":"Direct Method","d":"Method using only the target language and direct association of form and meaning","w":[7]},{"t":"Discrete-point / integrative","d":"Testing isolated items / combined skills","w":[30]},{"t":"Dogme ELT","d":"Materials-light, conversation-driven teaching focused on emergent language","w":[31]},{"t":"Drill","d":"Short, controlled repetition or manipulation of a model","w":[14]},{"t":"EAP / EOP","d":"English for Academic / Occupational Purposes","w":[29]},{"t":"Eclecticism","d":"Selecting techniques from various methods according to need","w":[7]},{"t":"EFL vs ESL","d":"English learned where it is not (EFL) or is (ESL) the language of the community","w":[1]},{"t":"EIL / lingua franca","d":"English used as a common language between speakers of other languages","w":[1]},{"t":"Eliciting","d":"Drawing language or information from learners instead of giving it","w":[10]},{"t":"Elision / assimilation","d":"Loss of a sound / change of a sound under the influence of neighbours","w":[23]},{"t":"Emergent language","d":"Language that arises unplanned during a lesson","w":[26]},{"t":"Environment analysis","d":"Analysis of constraints and resources in the teaching situation","w":[28]},{"t":"Error","d":"A systematic deviation resulting from a gap in knowledge","w":[15]},{"t":"ESA","d":"Engage, Study, Activate (Harmer); straight arrow, boomerang, patchwork","w":[25]},{"t":"ESP","d":"English for Specific Purposes: needs-based teaching for academic or occupational purposes","w":[29]},{"t":"ESP / EAP","d":"English for Specific (job-related) Purposes / English for Academic Purposes","w":[1]},{"t":"Expectations","d":"Learners' beliefs about what good teaching and learning look like","w":[3]},{"t":"Experiential learning cycle","d":"Action → reflection → theory building → experimentation (Kolb)","w":[32]},{"t":"Extensive / intensive listening","d":"Listening for general understanding vs close attention to detail","w":[18]},{"t":"Extensive reading","d":"Reading large amounts of easy material for pleasure and fluency","w":[19]},{"t":"Facilitator","d":"A teacher who creates conditions for learning rather than only transmitting knowledge","w":[5]},{"t":"Finger correction","d":"Using fingers to show the location of an error","w":[15]},{"t":"Fluency","d":"Speaking at a natural pace with appropriate pausing","w":[21]},{"t":"Fluency-first","d":"Lesson designs that begin with communication and focus on form later","w":[8]},{"t":"Formative / summative","d":"Assessment for learning during a course / of learning at the end","w":[30]},{"t":"Fossilisation","d":"Errors that persist despite exposure and teaching","w":[15]},{"t":"Free practice","d":"Fluency-focused, open communicative use","w":[14]},{"t":"Function","d":"The purpose for which language is used","w":[11]},{"t":"Genre analysis","d":"Study of the structure and language of text types in a community","w":[29]},{"t":"Genre approach","d":"Focus on the conventions of text types and their social purposes","w":[22]},{"t":"Gist / skimming","d":"Understanding the general idea quickly","w":[17]},{"t":"Gist listening","d":"Listening for the overall idea","w":[18]},{"t":"Goal","d":"The level of proficiency the learner aims to reach","w":[3]},{"t":"Good language learner","d":"Research tradition describing strategies and traits of successful learners","w":[3]},{"t":"Graded language","d":"Language simplified in grammar, vocabulary and speed for a given level","w":[5]},{"t":"Graded reader","d":"A book written or adapted for a given level","w":[19]},{"t":"Graded text","d":"A text written or simplified for a given level","w":[17]},{"t":"Grading language","d":"Adjusting teacher talk to learners' level","w":[9]},{"t":"Grammar-Translation Method","d":"Method based on rules, translation and literary texts","w":[7]},{"t":"Growth mindset","d":"Belief that ability develops through effort (Dweck)","w":[4]},{"t":"Guided discovery","d":"Learners are led by questions to notice and formulate rules","w":[13,20]},{"t":"Homophone","d":"A word that sounds like another but differs in spelling and meaning","w":[12]},{"t":"Horseshoe","d":"U-shaped seating arrangement facilitating whole-class interaction","w":[9]},{"t":"Hyponym","d":"A word for a specific member of a general class","w":[12]},{"t":"ICQ","d":"Instruction-checking question","w":[9]},{"t":"ICQs","d":"Instruction-checking questions","w":[5]},{"t":"Ideal L2 self","d":"The future English-using self a learner aspires to be (Dörnyei)","w":[4]},{"t":"IIO","d":"Input–Interaction–Output model (handout; Long)","w":[20,25]},{"t":"Immediate / delayed correction","d":"Correction at the moment of error vs after the activity","w":[15]},{"t":"Inference","d":"Understanding what is implied","w":[17]},{"t":"Information gap","d":"Situation where one learner has information another needs","w":[8,14,21]},{"t":"Integrated skills","d":"Teaching in which two or more skills are combined in a sequence","w":[24]},{"t":"Integrative / instrumental","d":"Wanting to join a community vs practical benefits (Gardner)","w":[4]},{"t":"Interaction pattern","d":"Who talks to whom: T–SS, S–S, groups, mingle, individual","w":[9]},{"t":"Interaction patterns","d":"T–SS, S–S, SS–SS, individual work, mingle","w":[6]},{"t":"Interactive listening","d":"Listening in which the listener can respond and negotiate meaning","w":[18]},{"t":"Interference / transfer","d":"Influence of L1 on L2 (negative or positive)","w":[11]},{"t":"Interlanguage","d":"The learner's developing language system (Selinker)","w":[15,16]},{"t":"Intermediate plateau","d":"A stage where learners feel they no longer progress","w":[27]},{"t":"Intonation","d":"Variation in pitch that carries meaning and attitude","w":[23]},{"t":"Intrinsic / extrinsic motivation","d":"Learning for its own sake vs for an external reward","w":[4]},{"t":"Jigsaw reading","d":"Learners read different parts and share information","w":[19]},{"t":"Key-word transformation","d":"Exam task: rewrite a sentence using a given word","w":[29]},{"t":"Language systems","d":"Phonology, lexis, grammar, function and discourse","w":[1]},{"t":"Language threshold","d":"Minimum L2 knowledge needed before L1 reading skills transfer","w":[19]},{"t":"Lead-in","d":"Opening stage that engages learners and introduces the topic","w":[6]},{"t":"Learner autonomy","d":"The ability to take charge of one's own learning (Holec)","w":[4]},{"t":"Learner training","d":"Helping learners discover effective strategies and use them","w":[4]},{"t":"Learning orientations","d":"Activist, reflector, theorist, pragmatist (Honey & Mumford)","w":[32]},{"t":"Learning outcome","d":"What learners can do as a result of the lesson","w":[26]},{"t":"Learning strategy","d":"A specific action a learner takes to make learning more effective","w":[4]},{"t":"Learning style","d":"A learner's preferred way of taking in and processing information","w":[4]},{"t":"Lesson aim","d":"What learners should be able to do by the end of the lesson","w":[6]},{"t":"Lesson framework","d":"A model for structuring the stages of a lesson","w":[25]},{"t":"Lexis","d":"Words and multi-word units of a language","w":[12]},{"t":"Lingua Franca Core","d":"Pronunciation features most important for international intelligibility (Jenkins)","w":[23]},{"t":"Live listening","d":"The teacher or a guest speaking directly to the class","w":[18]},{"t":"LMS","d":"Learning Management System (e.g. Moodle, Google Classroom)","w":[31]},{"t":"Localisation","d":"Adapting materials to learners' local context","w":[31]},{"t":"Main aim","d":"The principal learning objective of a lesson","w":[26]},{"t":"Main aim / subsidiary aim","d":"The central skill or system of a lesson / skills used as a vehicle","w":[24]},{"t":"Mediation","d":"Using language to help others understand (CEFR Companion Volume, 2020)","w":[2]},{"t":"Metalanguage","d":"Language used to talk about language","w":[11]},{"t":"Method","d":"Practical realisation of an approach in an overall plan","w":[7]},{"t":"Methodology","d":"The body of methods, procedures and techniques used in teaching","w":[2]},{"t":"Mingle","d":"Whole-class activity in which learners move around and talk to many people","w":[9]},{"t":"Minimal pair","d":"Two words differing in one sound (ship/sheep)","w":[23]},{"t":"Mistake","d":"A performance slip the learner could self-correct","w":[15]},{"t":"Mixed-ability class","d":"A class with wide differences in level or learning speed","w":[27]},{"t":"Model sentence","d":"A clear example sentence used to present a structure","w":[13]},{"t":"Monitoring","d":"Observing and listening to learners while they work","w":[6,10]},{"t":"Motivational strategies","d":"Techniques teachers use to generate and sustain motivation (Dörnyei)","w":[27]},{"t":"MPF","d":"Meaning, pronunciation, form — framework for analysing target language","w":[11,16]},{"t":"Multi-syllabus","d":"A syllabus that combines several strands","w":[28]},{"t":"Multiple intelligences","d":"Gardner's theory of several distinct intelligences","w":[4]},{"t":"Necessities / lacks / wants","d":"Target-situation demands / current gaps / learners' perceived needs","w":[3]},{"t":"Needs analysis","d":"Systematic collection of information about learners' needs to inform course design","w":[3]},{"t":"Nominating","d":"Choosing which learner answers","w":[10]},{"t":"Non-verbal communication","d":"Gestures, facial expressions, eye contact and voice used to communicate","w":[10]},{"t":"Noticing","d":"Conscious attention to a language feature in input (Schmidt)","w":[20]},{"t":"Numbered heads","d":"Group technique where each member has a number and any number may be called to report","w":[10]},{"t":"One-to-one teaching","d":"Teaching an individual learner","w":[29]},{"t":"Open-ended task","d":"A task that can be completed at different levels","w":[27]},{"t":"Organising principle","d":"The unit around which a syllabus is built","w":[28]},{"t":"Overgeneralisation","d":"Applying a rule where it does not apply (goed)","w":[15]},{"t":"Part of speech","d":"Word class: noun, verb, adjective, adverb, pronoun, preposition, determiner, conjunction","w":[11]},{"t":"Pedagogy","d":"The general art and science of teaching, especially the teacher–learner relationship","w":[2]},{"t":"Peer observation","d":"Colleagues observing each other to learn and give feedback","w":[32]},{"t":"Personal aim","d":"The teacher's own development goal for the lesson","w":[26]},{"t":"Personalisation","d":"Using language to talk about oneself and one's own experience","w":[14]},{"t":"Phoneme","d":"The smallest sound unit that distinguishes meaning","w":[23]},{"t":"Phonemic script","d":"Symbols representing phonemes, e.g. /ʃɪp/","w":[23]},{"t":"Placement / diagnostic / progress / achievement / proficiency test","d":"Five purposes of testing","w":[30]},{"t":"Plurilingual competence","d":"The ability to draw on several languages and cultures as a single repertoire","w":[2]},{"t":"Portfolio","d":"A collection of a learner's work showing progress","w":[30]},{"t":"Post-method","d":"Context-sensitive pedagogy built by teachers (Kumaravadivelu)","w":[8]},{"t":"PPP","d":"Present, Practice, Produce","w":[25]},{"t":"Practicality","d":"Feasibility in time, cost and resources","w":[30]},{"t":"Pre-/while-/post-listening","d":"The three phases of a listening lesson","w":[18]},{"t":"Pre-plan / procedure","d":"Background section / stage-by-stage plan","w":[26]},{"t":"Principled eclecticism","d":"Combining techniques from different methods on the basis of clear principles","w":[8,16]},{"t":"Procedure","d":"Ordered sequence of techniques","w":[7]},{"t":"Process approach","d":"Focus on planning, drafting, revising and editing","w":[22]},{"t":"Product approach","d":"Imitation of model texts with a focus on accuracy","w":[22]},{"t":"Project work","d":"Extended, multi-skill tasks resulting in a product","w":[24]},{"t":"Purpose","d":"The reason a person is learning English","w":[3]},{"t":"Rapport","d":"A positive, respectful working relationship between teacher and learners","w":[5]},{"t":"Readership","d":"The intended reader(s) of a text","w":[22]},{"t":"Realia","d":"Real objects brought into the classroom","w":[12]},{"t":"Recast / reformulation","d":"Repeating the learner's utterance in correct form","w":[15]},{"t":"Receptive / productive skills","d":"Listening and reading / speaking and writing","w":[1,17]},{"t":"Receptive / productive vocabulary","d":"Words recognised vs words used","w":[12]},{"t":"Recycling","d":"Meeting and using the same language several times in different ways","w":[24,28]},{"t":"Reflection-in / on-action","d":"Reflection during / after teaching (Schön)","w":[32]},{"t":"Reflective practitioner","d":"A teacher who develops by systematically reflecting on their own practice","w":[1,32]},{"t":"Reliability","d":"Consistency of results","w":[30]},{"t":"Restricted practice","d":"Controlled practice of the new structure","w":[13]},{"t":"Role-play","d":"Learners take on roles in a simulated situation","w":[21]},{"t":"Rough-tuning","d":"Adjusting one's language to learners' level, as parents do with children","w":[5]},{"t":"Running dictation","d":"A pair activity combining reading, speaking, listening and writing","w":[24]},{"t":"Salience","d":"How noticeable a language feature is in a text","w":[20]},{"t":"SARS","d":"Select, Adapt, Reject, Supplement","w":[31]},{"t":"Scaffolding","d":"Support (models, frames, phrases) that is gradually removed","w":[22]},{"t":"Scanning","d":"Searching a text for specific information","w":[17,19]},{"t":"Schema","d":"A mental framework of background knowledge","w":[17]},{"t":"Scheme of work","d":"A teacher's plan for a sequence of lessons","w":[28]},{"t":"Schwa /ə/","d":"The weak, central vowel in unstressed syllables","w":[23]},{"t":"Second conditional","d":"If + past simple, would + base verb — imaginary present/future","w":[20]},{"t":"Segmentation","d":"Identifying word boundaries in continuous speech","w":[18]},{"t":"Self- / peer-correction","d":"Correction by the learner / by classmates","w":[15]},{"t":"Semi-controlled practice","d":"Guided practice allowing some personal choice","w":[14]},{"t":"Sentence elements","d":"Subject, verb, object, complement, adverbial","w":[11]},{"t":"Shadowing","d":"Repeating speech almost simultaneously","w":[18]},{"t":"Situational presentation","d":"Conveying meaning through a clear, invented context","w":[13]},{"t":"Skimming","d":"Reading quickly for gist","w":[19]},{"t":"SMART","d":"Specific, measurable, achievable, relevant, time-bound","w":[6]},{"t":"Stage aim","d":"The purpose of one stage and how it contributes to the main aim","w":[6,26]},{"t":"Staging","d":"Sequencing lesson stages logically with clear stage aims","w":[25]},{"t":"Stress-timed","d":"Rhythm in which stressed syllables occur at regular intervals","w":[23]},{"t":"Studial / experiential","d":"Preference for formal study vs learning through real use","w":[4]},{"t":"Sub-skill","d":"A component ability within a macro skill","w":[17]},{"t":"Subsidiary aim","d":"A secondary aim, often a skill or system used as a vehicle","w":[26]},{"t":"Substitution / transformation drill","d":"Replace one element / change the form in response to a cue","w":[14]},{"t":"Supplementary materials","d":"Materials added to a coursebook to meet learners' needs","w":[31]},{"t":"Syllabus","d":"Specification of content and its sequence","w":[28]},{"t":"Target language (TL)","d":"The specific language items a lesson focuses on","w":[6]},{"t":"Target-situation analysis","d":"Analysis of what learners must do in English in their field","w":[29]},{"t":"Task","d":"Meaning-focused activity with a gap and a non-linguistic outcome","w":[8,16]},{"t":"Task cycle","d":"Task → planning → report (Willis)","w":[8]},{"t":"Task repetition","d":"Repeating a speaking task to improve fluency and accuracy","w":[21]},{"t":"Task-Teach-Task","d":"Task-based framework: task, language focus, task","w":[25]},{"t":"Teacher roles","d":"Controller, organiser, prompter, participant, resource, tutor, assessor, observer (Harmer)","w":[5]},{"t":"Teaching portfolio","d":"A collection of plans, materials, feedback and reflections","w":[32]},{"t":"Technique","d":"A single classroom activity","w":[7]},{"t":"TEFL / ELT / TESOL","d":"Teaching English as a Foreign Language / English Language Teaching / Teaching English to Speakers of Other Languages","w":[1]},{"t":"Tense","d":"Grammatical marking of time on the verb (present/past)","w":[13]},{"t":"Test-Teach-Test","d":"Diagnostic framework: test, teach the gaps, re-test","w":[25]},{"t":"Text-based presentation","d":"Presenting language that occurs in a reading or listening text","w":[20]},{"t":"Timeline","d":"Diagram relating a verb form to past, present and future","w":[13]},{"t":"Top-down processing","d":"Using background knowledge and expectations to interpret","w":[17]},{"t":"TPR","d":"Total Physical Response: learning through physical response to commands","w":[7]},{"t":"TTT / STT","d":"Teacher talking time / student talking time","w":[5]},{"t":"Turn-taking","d":"The way speakers take and give the floor in conversation","w":[21]},{"t":"Uptake","d":"A learner's response to feedback, e.g. self-repair","w":[15]},{"t":"Validity","d":"The extent to which a test measures what it is intended to measure","w":[30]},{"t":"Vanishing","d":"Withdrawing from view so learners work independently","w":[10]},{"t":"Voiced / voiceless","d":"With / without vibration of the vocal cords (/z/ vs /s/)","w":[23]},{"t":"Washback","d":"The effect of a test on teaching and learning (positive or negative)","w":[29,30]},{"t":"Weak form","d":"Reduced pronunciation of a function word (to /tə/)","w":[23]},{"t":"Writing-for-learning","d":"Writing used to practise language","w":[22]},{"t":"Writing-for-writing","d":"Developing the skill of producing whole texts","w":[22]}],"exams":[{"id":1,"sem":1,"title":"Progress Test 1","covers":"Weeks 1–4: Introduction · Didactics · The learner","mcq":[{"q":"A secondary-school pupil in Sétif who meets English mainly in the classroom is learning English as:","o":["a foreign language (EFL)","a second language (ESL)","an international language (EIL)","English for Academic Purposes (EAP)"]},{"q":"Chevallard's concept of didactic transposition refers to:","o":["the transformation of expert knowledge into knowledge to be taught and then taught knowledge","the implicit expectations between teacher and learners about their roles","translating a text from the learners' L1 into English","moving a learner from one CEFR level to the next"]},{"q":"In the CEFR, levels B1 and B2 describe the:","o":["independent user","basic user","proficient user","native speaker"]},{"q":"In needs analysis, learners' 'lacks' are:","o":["the gap between what learners can already do and what the target situation demands","what learners say they would like to study","the demands of the target situation","the materials missing in the institution"]},{"q":"Holec defines learner autonomy as:","o":["the ability to take charge of one's own learning","learning without any teacher","studying alone at home","the freedom to choose one's teacher"]},{"q":"A student who learns English mainly to get a job with an oil company has, in Gardner's terms:","o":["instrumental motivation","integrative motivation","a high affective filter","a growth mindset"]}],"tf":[{"s":"Listening and writing are both receptive skills.","a":false,"x":"Listening and reading are receptive skills; speaking and writing are productive."},{"s":"The didactic contract (Brousseau) is the set of implicit expectations between teacher and learners about their roles towards knowledge.","a":true,"x":"It is rarely stated and must be renegotiated when the method changes."},{"s":"Research strongly supports matching teaching to each learner's preferred learning style.","a":false,"x":"The evidence does not support matching; variety of activities helps all learners."},{"s":"Knowles's andragogy describes adult learners as self-directed, experience-based and interested in relevant, problem-centred learning.","a":true,"x":"Teachers should show relevance and involve adults in decisions."}],"essays":[{"t":"\"English in Algeria is a foreign language, not a second language.\" Explain the distinction and its consequences for teaching.","p":["EFL vs ESL definitions; EIL / lingua franca as a growing reality","Limited exposure → the classroom must provide rich input and meaningful practice","L1/French background: transfer and the plurilingual repertoire","Recent policy moves towards English; reasoned conclusion"]},{"t":"\"Good language learners are born, not made.\" Discuss.","p":["Good language learner research: curiosity, risk-taking, autonomy, flexibility","Partly 'given' factors: age (CPH), aptitude, personality","Developable factors: strategies, motivation (ideal L2 self), growth mindset, autonomy","Learner training; balanced conclusion"]}]},{"id":2,"sem":1,"title":"Progress Test 2","covers":"Weeks 5–8: The teacher · The lesson · Methods","mcq":[{"q":"A teacher who joins a class discussion as an equal, to keep it going, is acting (Harmer) as a:","o":["participant","controller","assessor","organiser"]},{"q":"'Are you working alone or with a partner?' asked just after giving instructions is:","o":["an instruction-checking question (ICQ)","a concept-checking question (CCQ)","an elicitation of vocabulary","a display question about grammar"]},{"q":"Which lesson aim is SMART?","o":["By the end of the lesson, learners will be able to ask and answer at least three questions about a past holiday using the past simple.","Learners will understand the past simple.","To teach grammar.","Learners will improve their English."]},{"q":"In Anthony's hierarchy (approach – method – technique), a backchaining drill is:","o":["a technique","an approach","a method","a syllabus"]},{"q":"Which method banned the L1 and taught meaning through direct association with objects, pictures and actions?","o":["The Direct Method","The Grammar-Translation Method","Community Language Learning","The Lexical Approach"]},{"q":"Willis's framework for task-based learning follows the sequence:","o":["pre-task → task cycle (task, planning, report) → language focus","presentation → practice → production","language focus → task → report → pre-task","test → teach → test"]}],"tf":[{"s":"Rough-tuning means adjusting one's language to the learners' level, as parents do when speaking to young children.","a":true,"x":"Teachers simplify grammar, vocabulary and speed so their talk is comprehensible input."},{"s":"The Audio-Lingual Method is based on cognitive learning theory and encourages learners to experiment and make errors.","a":false,"x":"ALM is based on behaviourism; errors are prevented and corrected immediately through drills."},{"s":"In TPR (Asher), learners respond physically to commands and listen before they are required to speak.","a":true,"x":"Comprehension precedes production, and movement lowers anxiety."},{"s":"Communicative competence (Hymes) means knowledge of the grammar rules of a language.","a":false,"x":"It means knowing how to use language appropriately in context (grammatical, sociolinguistic, discourse, strategic)."}],"essays":[{"t":"\"There is no best method.\" Discuss with reference to principled eclecticism and the post-method condition.","p":["Approach / method / technique distinction","Each method's view of language and learning: strengths and limits","Context decides: learners, aims, class size, culture","Principled eclecticism; Kumaravadivelu's post-method condition"]},{"t":"\"Teacher talking time should be reduced to a minimum.\" Discuss.","p":["For: maximise STT; avoid long ungraded explanations","Against: teacher talk as comprehensible input and a model of English","Quality over quantity: grading, staged instructions, eliciting","TTT depends on the lesson stage; balanced conclusion"]}]},{"id":3,"sem":1,"title":"Progress Test 3","covers":"Weeks 9–12: Classroom management · Language analysis · Vocabulary","mcq":[{"q":"For a whole-class discussion with 24 learners, the most suitable seating is:","o":["a horseshoe (U-shape)","rows facing the board","learners at separate exam tables","learners standing at the back"]},{"q":"During the first 30 seconds of a pair-work activity, the teacher should monitor mainly to:","o":["check the mechanics: that learners have understood and are doing the task","correct every error immediately","mark homework at the desk","give the answers to weaker pairs"]},{"q":"'Ask the question – pause – nominate' is better than 'nominate – then ask' because:","o":["all learners have to think of an answer","it is faster","the strongest learner always answers","it avoids eliciting"]},{"q":"'The man who I saw him was tall.' This error most probably comes from:","o":["L1 transfer: the resumptive pronoun in Arabic relative clauses","overgeneralisation of a regular rule","a register error","a French false friend"]},{"q":"'Sandals' and 'slippers' in relation to 'shoes' are examples of:","o":["hyponyms","synonyms","antonyms","homophones"]},{"q":"The most suitable way to convey the meaning of an abstract word such as 'flattery' to B2 learners is:","o":["a definition or explanation with an example situation","realia","a flashcard","mime"]}],"tf":[{"s":"Pointing over the shoulder is a common gesture to signal that the past tense is needed.","a":true,"x":"It is part of a consistent repertoire of non-verbal signals that saves teacher talk."},{"s":"'Bear (in mind)' and 'bare (feet)' are homographs.","a":false,"x":"They are homophones: same sound, different spelling and meaning."},{"s":"Contrastive analysis of the L1 and English can predict all the errors learners make.","a":false,"x":"Many errors are developmental (e.g. 'goed') and made by learners of all L1s."},{"s":"Learners' receptive vocabulary is usually larger than their productive vocabulary.","a":true,"x":"We recognise many more words than we can use."}],"essays":[{"t":"\"Eliciting is always better than telling.\" Discuss, and say when eliciting does not work.","p":["Definition and benefits: involvement, STT, memorability","Techniques: ask–pause–nominate, fair nominating","Limits: guessing games, time, very low levels, anxiety","Balanced conclusion with examples"]},{"t":"\"Knowing a word means much more than knowing its meaning.\" Discuss.","p":["Form, meaning and use (collocation, register, word family)","Lexical relations and word formation","Conveying meaning and checking with CCQs","Practice, recycling and learner training"]}]},{"id":4,"sem":1,"title":"Progress Test 4","covers":"Weeks 13–16: Grammar · Practice · Errors · Review","mcq":[{"q":"In guided discovery, learners:","o":["are led by questions to notice examples and work out the rule themselves","are given the rule first, then examples","translate the rule into their L1","memorise the rule without examples"]},{"q":"From a teacher's point of view, English has:","o":["two tenses (present and past) and two aspects (progressive and perfect)","three tenses: past, present and future","twelve tenses marked on the verb","one tense and three aspects"]},{"q":"Which is the best concept-checking question for 'David used to play football'?","o":["Does he play football now?","Did he use to play football?","Do you understand 'used to'?","Is 'used to' followed by the base form?"]},{"q":"T: 'I play tennis.' (used to) → S: 'I used to play tennis.' This is a:","o":["transformation drill","substitution drill","backchaining drill","chain drill"]},{"q":"'Yesterday he goed to the market' is best described as:","o":["an overgeneralisation (developmental) error","an L1 interference error","a register error","a pronunciation error"]},{"q":"During a fluency discussion, a teacher hears several errors. The most appropriate response is usually to:","o":["note them and give delayed correction after the activity","stop the discussion at each error","use finger correction immediately for each learner","never mention the errors"]}],"tf":[{"s":"When presenting a structure, the written form should be highlighted before the spoken form.","a":false,"x":"The spoken form is usually highlighted and drilled before the written form."},{"s":"Practice helps to turn declarative knowledge (knowing the rule) into procedural, automatic knowledge.","a":true,"x":"This is automatisation."},{"s":"Recasts lead to more self-repair (uptake) than prompts.","a":false,"x":"Recasts often go unnoticed; prompts that lead to self-correction produce more uptake."},{"s":"An error is a systematic deviation caused by a gap in knowledge, whereas a mistake is a slip the learner could correct.","a":true,"x":"Corder's distinction."}],"essays":[{"t":"\"Errors are evidence of learning, not bad habits.\" Discuss and give implications for correction.","p":["Behaviourist view vs cognitive view (Corder, Selinker)","L1 transfer and developmental errors; fossilisation","When, how and who corrects","Positive feedback; conclusion"]},{"t":"\"Drills are a thing of the past.\" Discuss.","p":["Origin in ALM and its criticism","Automatisation; pronunciation and confidence","Types of drill; short, meaningful, personalised","The practice continuum; conclusion"]}]},{"id":5,"sem":1,"title":"Semester 1 Final Exam","covers":"Weeks 1–16","mcq":[{"q":"Houssaye's didactic triangle links:","o":["the teacher, the learner and knowledge","the teacher, the parents and the school","approach, method and technique","listening, speaking and reading"]},{"q":"'Can introduce him/herself and others and can ask and answer simple personal questions' describes CEFR level:","o":["A1","B1","B2","C1"]},{"q":"Dörnyei's 'ideal L2 self' is:","o":["the future English-using self a learner aspires to be","the learner's current level of English","the teacher's model of a perfect student","a native speaker of English"]},{"q":"Which of the following is a task in the TBL sense?","o":["In groups, learners plan a weekend trip with a fixed budget and present their plan.","Learners repeat sentences after the teacher.","Learners fill in gaps with the past simple.","Learners copy a dialogue from the board."]},{"q":"'Can you shoplift a washing machine?' is used by the teacher as:","o":["a concept-checking question about 'shoplift'","an instruction-checking question","a substitution drill","a recast"]},{"q":"Finger correction is particularly useful to:","o":["show where an error is, e.g. a missing word or wrong word order","give delayed feedback at the end of the lesson","praise learners' fluency","explain the meaning of new vocabulary"]}],"tf":[{"s":"Pedagogy concerns teaching in general, whereas didactics concerns how a specific subject is taught and learned.","a":true,"x":"Creating a safe atmosphere is pedagogical; sequencing the present perfect is didactic."},{"s":"In the Grammar-Translation Method, speaking and listening are the main priorities.","a":false,"x":"GTM focuses on reading, writing, rules and translation."},{"s":"A mingle is a whole-class activity in which learners move around and talk to many classmates.","a":true,"x":"E.g. 'Find someone who…'."},{"s":"Delayed correction is the best choice during accuracy-focused controlled practice.","a":false,"x":"Immediate gentle correction suits accuracy work; delayed correction suits fluency."}],"essays":[{"t":"Using Houssaye's triangle, explain how a teacher can keep all three poles 'alive' in an EFL lesson.","p":["Poles, processes and the 'dead' pole","Learner pole: needs, motivation, autonomy","Teacher pole: roles, rapport, management","Knowledge pole: transposition, MPF; example lesson"]},{"t":"\"CLT is not suitable for large Algerian classes.\" Discuss.","p":["CLT and communicative competence","Real constraints: size, seating, exams, expectations","Solutions: pair work in rows, mingles, routines, ICQs","Adaptation and post-method; conclusion"]}]},{"id":6,"sem":1,"title":"Semester 1 Make-up Exam","covers":"Weeks 1–16","mcq":[{"q":"English used as a common language between speakers who have different first languages is called:","o":["English as an International Language / a lingua franca","English as a Second Language","English for Academic Purposes","English as a mother tongue"]},{"q":"Krashen's 'affective filter' refers to:","o":["an emotional barrier (anxiety, low confidence) that blocks acquisition","a placement test","a grammar rule in the brain","the teacher's way of grading language"]},{"q":"During a fluency activity, the most appropriate teacher role (Harmer) is usually:","o":["observer","controller","organiser","tutor"]},{"q":"'Dialogue → repetition → substitution drill → role-play' is, in Richards and Rodgers' terms, a:","o":["procedure","approach","technique","method"]},{"q":"A collocation is:","o":["a combination of words that habitually occur together","a pair of words with opposite meanings","two words with the same sound","a word formed with a prefix"]},{"q":"A timeline with several crosses in a past period and nothing at 'now' best represents:","o":["'used to' for past habits","the present perfect continuous","'going to' for future plans","the present simple"]}],"tf":[{"s":"Gardner's integrative motivation means wanting to communicate with, and become part of, the target-language community.","a":true,"x":"It contrasts with instrumental motivation."},{"s":"The Critical Period Hypothesis claims that adults cannot learn a foreign language at all.","a":false,"x":"It claims native-like acquisition (especially pronunciation) becomes harder after a certain age."},{"s":"A horseshoe seating arrangement is unsuitable for whole-class discussion.","a":false,"x":"A horseshoe is ideal: learners see each other and the teacher."},{"s":"In a substitution drill, learners replace one element of a model sentence in response to a cue.","a":true,"x":"T: 'bank' – S: 'I'm going to the bank.'"}],"essays":[{"t":"\"Teaching is not telling.\" Discuss the change in the teacher's role from authority to facilitator.","p":["From transmitter to facilitator and reflective practitioner","Harmer's roles at different stages","Useful, graded teacher talk; eliciting; rapport","Nuance: telling is sometimes efficient"]},{"t":"Compare GTM and ALM. Which techniques are still useful today?","p":["GTM: rules, translation, reading/writing","ALM: behaviourism, dialogues, drills","Strengths and weaknesses","Surviving techniques; principled eclecticism"]}]},{"id":7,"sem":2,"title":"Progress Test 5","covers":"Weeks 17–20: Skills · Listening · Reading · Texts","mcq":[{"q":"Looking quickly through a timetable to find the departure time of one train is:","o":["scanning","skimming","inferring","intensive reading"]},{"q":"Using background knowledge and expectations to interpret a text is called:","o":["top-down processing","bottom-up processing","decoding","segmentation"]},{"q":"The usual order of a listening lesson is:","o":["generate interest → key words → gist task → detail task → transcript → language focus","detail task → gist task → key words → generate interest","language focus → transcript → gist task → detail task","transcript → language focus → gist task"]},{"q":"A dictogloss (Wajnryb) involves:","o":["listening to a short text, noting key words and reconstructing it collaboratively","repeating speech almost at the same time as the speaker","the teacher dictating word by word","reading a text aloud in turns"]},{"q":"The 'language threshold' in second-language reading refers to:","o":["the minimum L2 knowledge needed before L1 reading skills can transfer","the maximum number of words in a text","the reading speed of native speakers","the number of graded readers per year"]},{"q":"Schmidt's concept of 'noticing' means:","o":["conscious attention to a language feature in the input","unconscious acquisition without attention","correcting learners' errors","taking notes during a lecture"]}],"tf":[{"s":"Learners should understand every word of a recording before they do a gist task.","a":false,"x":"Gist tasks come first and do not require every word."},{"s":"'Grade the task, not the text': one authentic text can be used at several levels with tasks of different difficulty.","a":true,"x":"A menu works at A1 and B2 with different tasks."},{"s":"Extensive reading means reading a short text very carefully for every detail.","a":false,"x":"That is intensive reading; extensive reading is reading a lot of easy material for pleasure."},{"s":"A good context for presenting language is clear, natural and contains several examples of the target item.","a":true,"x":"It should also be interesting and show various forms."}],"essays":[{"t":"\"Listening is the most difficult skill for Algerian learners.\" Discuss reasons and solutions.","p":["Real time, no going back","Connected speech, segmentation, speed, accents, anxiety","Pre-listening, gist before detail, replays, transcripts","Dictogloss, shadowing, extensive listening"]},{"t":"\"Authentic texts are too difficult for low-level learners.\" Discuss.","p":["Authentic vs graded texts","Difficulties: vocabulary, length, culture","Grade the task, not the text","Support strategies; graded readers"]}]},{"id":8,"sem":2,"title":"Progress Test 6","covers":"Weeks 21–24: Speaking · Writing · Pronunciation · Integrating skills","mcq":[{"q":"'Buzz groups' are:","o":["small groups that discuss briefly before a whole-class discussion","groups that drill pronunciation chorally","a way of correcting writing","a seating arrangement for exams"]},{"q":"In the process approach to writing, learners:","o":["brainstorm, plan, draft, get feedback, revise and edit","copy and imitate a model text exactly","only analyse the conventions of a genre","write one final version under time pressure"]},{"q":"The schwa /ə/ is:","o":["the weak, central vowel found in unstressed syllables","a diphthong","a voiceless consonant","the stressed vowel in 'cat'"]},{"q":"'ship' and 'sheep' are:","o":["a minimal pair","homophones","homographs","collocates"]},{"q":"Pronouncing 'ten boys' as /tem bɔɪz/ is an example of:","o":["assimilation","elision","linking /r/","a weak form"]},{"q":"In a lesson whose main aim is writing, learners first read a model email and discuss it. Reading and speaking are:","o":["subsidiary (supporting) skills","the main aims","not necessary","assessment stages"]}],"tf":[{"s":"English is usually described as a stress-timed language.","a":true,"x":"Stressed syllables come at roughly regular intervals; unstressed ones are reduced."},{"s":"Jenkins's Lingua Franca Core aims to make learners sound like native speakers of British English.","a":false,"x":"Its goal is international intelligibility, not a native accent."},{"s":"Speaking and writing are the same skill; only the medium is different.","a":false,"x":"Speech is real-time and interactive; writing is planned, revisable and permanent."},{"s":"A correction code (e.g. sp, ww, T) helps learners to correct their own writing.","a":true,"x":"It shows type and location but leaves the correction to the learner."}],"essays":[{"t":"\"Pronunciation teaching should aim at intelligibility, not a native-like accent.\" Discuss.","p":["Which model? RP/GA vs lingua franca","Features that matter most for understanding","Identity and learners' own goals","Techniques: minimal pairs, stress marking, drilling"]},{"t":"\"Real communication integrates skills, so lessons should too.\" Discuss.","p":["Skills combine in real life","Main vs subsidiary aims","One text, four skills; CLIL, projects","Risks and solutions"]}]},{"id":9,"sem":2,"title":"Progress Test 7","covers":"Weeks 25–28: Frameworks · Planning · Levels and motivation · Course design","mcq":[{"q":"In Harmer's ESA, a 'boomerang' lesson follows the sequence:","o":["Engage – Activate – Study – Activate","Engage – Study – Activate","Study – Engage – Activate – Study","Activate – Activate – Engage – Study"]},{"q":"A Test–Teach–Test lesson begins with:","o":["a task that shows what learners already know and what they need","a presentation of the rule","free production of the target language","a translation exercise"]},{"q":"The Input–Interaction–Output (IIO) model is linked to:","o":["Long's Interaction Hypothesis","Skinner's behaviourism","Chevallard's didactic transposition","Gardner's multiple intelligences"]},{"q":"'To reduce my teacher talking time during controlled practice' is:","o":["a personal (developmental) aim","the main aim","a subsidiary aim","a learning outcome"]},{"q":"A syllabus organised around 'making requests', 'giving advice' and 'apologising' is:","o":["functional-notional","structural","lexical","skills-based"]},{"q":"In a mixed-ability class, an open-ended task is a task that:","o":["can be completed successfully at different levels","has only one correct answer","has no instructions","is always given as homework"]}],"tf":[{"s":"One weakness of PPP is that it assumes learning is linear: what is taught is learned.","a":true,"x":"Learners may perform in controlled practice but not use the item freely."},{"s":"In a lesson plan, 'assumptions' are beliefs about what learners already know.","a":true,"x":"E.g. 'Learners already know the past simple of common irregular verbs.'"},{"s":"A scheme of work is the official national curriculum.","a":false,"x":"It is a teacher's plan for a sequence of lessons."},{"s":"With low-level classes, teachers should plan fewer, longer activities.","a":false,"x":"Low levels need more, shorter activities and more support."}],"essays":[{"t":"\"No lesson framework is better than another.\" Discuss PPP, ESA, TTT, TBL and IIO.","p":["A framework is a model, not a formula","Strengths and limits of each","The choice depends on aim, level and context","Frameworks can be combined"]},{"t":"\"The teacher can do little to change learners' motivation.\" Discuss.","p":["Types of motivation; ideal L2 self","Motivation is dynamic (Dörnyei's strategies)","Relevance, challenge, choice, feedback","Algerian context; limits; conclusion"]}]},{"id":10,"sem":2,"title":"Progress Test 8","covers":"Weeks 29–32: ESP/EAP · Assessment · Resources · Reflective practice","mcq":[{"q":"'Washback' is:","o":["the effect of a test on teaching and learning","the time needed to mark a test","a type of placement test","feedback given to parents"]},{"q":"Which item is an example of discrete-point testing?","o":["a gap-fill testing one preposition per sentence","an oral interview","a composition","a role-play"]},{"q":"Reliability refers to:","o":["the consistency of results at different times and with different markers","whether a test measures what it is intended to measure","how easy and cheap a test is to administer","how close the tasks are to real life"]},{"q":"SARS, a framework for using a coursebook, stands for:","o":["Select, Adapt, Reject, Supplement","Skim, Analyse, Read, Summarise","Stage, Aim, Review, Step","Speak, Act, Repeat, Study"]},{"q":"Schön's 'reflection-in-action' means reflecting:","o":["while teaching, adjusting the lesson as it happens","after the lesson, in a journal","before planning a course","only during an inspection"]},{"q":"In ESP, target-situation analysis studies:","o":["what learners will have to do in English in their field","what learners would like to study","learners' first language","the classroom layout"]}],"tf":[{"s":"An ESP teacher must be an expert in the learners' subject field.","a":false,"x":"The ESP teacher is a language specialist who collaborates with subject experts."},{"s":"Formative assessment is assessment for learning carried out during the course.","a":true,"x":"Its purpose is to improve learning, not only to grade."},{"s":"Assessing speaking with a written grammar test is highly valid.","a":false,"x":"Low validity, and negative washback."},{"s":"Action research follows a cycle of planning, acting, observing and reflecting.","a":true,"x":"Teachers investigate a problem in their own classroom."}],"essays":[{"t":"\"Coursebooks are good servants but poor masters.\" Discuss.","p":["Advantages and limitations","Evaluation criteria","SARS and adaptation techniques","Localisation; conclusion"]},{"t":"\"A good teacher is a reflective practitioner.\" Discuss.","p":["Schön and Kolb","Tools: journal, observation, feedback","Action research cycle","CPD; limits and solutions"]}]},{"id":11,"sem":2,"title":"Semester 2 Final Exam","covers":"Weeks 17–32","mcq":[{"q":"'Inference' as a receptive sub-skill means:","o":["understanding what is implied but not stated","finding specific information quickly","reading for general meaning","recognising letters and words"]},{"q":"'Writing-for-learning' refers to:","o":["writing used to practise language, e.g. sentences in a gap-fill","producing complete texts for a real reader","writing a thesis","writing for pleasure only"]},{"q":"Intonation is:","o":["variation in pitch that carries grammatical and attitudinal meaning","the loudness of one syllable","the length of vowels","the speed of speech"]},{"q":"In a Task–Teach–Task lesson:","o":["learners do a task, the teacher focuses on the language they needed, then learners do a similar task","the teacher presents, learners practise, then produce","learners take a test, get marks, then another test","learners read, translate and answer questions"]},{"q":"A competency-based syllabus is framed around:","o":["what learners can do in real situations, e.g. write a CV","a list of grammar structures","the most frequent words and chunks","a list of interesting topics"]},{"q":"In assessment, 'practicality' concerns:","o":["whether a test is feasible in terms of time, cost and resources","whether results are consistent","whether the test measures what it claims","the effect of the test on teaching"]}],"tf":[{"s":"'Live listening' means that the teacher or a guest speaks directly to the class.","a":true,"x":"It allows interaction, visual support and repetition."},{"s":"In the genre approach to writing, learners analyse model texts before writing their own.","a":true,"x":"Analysis → joint construction → independent writing."},{"s":"A lesson's main aim and its stage aims are the same thing.","a":false,"x":"Stage aims state the purpose of each stage and serve the main aim."},{"s":"A holistic rating scale gives a separate score for each criterion.","a":false,"x":"That is an analytic scale; a holistic scale gives one overall score."}],"essays":[{"t":"\"The four skills should be taught separately.\" Discuss.","p":["Classification and sub-skills","Arguments for focus","Arguments for integration","Integrated lessons with a clear main aim"]},{"t":"\"Tests are not only for grading; they are tools for learning.\" Discuss.","p":["Formative vs summative","Purposes of tests","Validity, reliability, practicality, washback","Assessment for learning in the Algerian context"]}]},{"id":12,"sem":2,"title":"Semester 2 Make-up Exam","covers":"Weeks 17–32","mcq":[{"q":"Bottom-up processing means:","o":["building meaning from sounds, letters, words and grammar","using background knowledge to predict","reading quickly for gist","discussing the topic before reading"]},{"q":"Shadowing is:","o":["repeating speech almost at the same time as a recording","watching a video without sound","reading a text silently","the teacher dictating a text"]},{"q":"A communication strategy is:","o":["a technique to overcome a gap, e.g. paraphrasing, gesturing, asking for help","a type of lesson plan","an exam technique for multiple-choice questions","a seating arrangement for speaking"]},{"q":"Pronouncing 'last picture' without the /t/ of 'last' is an example of:","o":["elision","assimilation","intrusive /r/","a strong form"]},{"q":"In course design, 'environment analysis' means analysing:","o":["the constraints and resources of the teaching situation","learners' errors","the coursebook's grammar","last year's exam results only"]},{"q":"A teacher with a 'reflector' orientation (Honey & Mumford) would most likely develop by:","o":["keeping a journal and discussing feedback after being observed","piloting new materials immediately","reading theory and attending conferences","observing colleagues to borrow practical ideas"]}],"tf":[{"s":"Skimming means reading a text quickly to understand its general idea.","a":true,"x":"It contrasts with scanning for specific information."},{"s":"The product approach to writing focuses on the writer's planning, drafting and revising.","a":false,"x":"That is the process approach; the product approach imitates a model text."},{"s":"Dogme ELT is a materials-light, conversation-driven approach that focuses on emergent language.","a":true,"x":"Learners and their conversation are the main resource."},{"s":"Placement tests are given at the end of a course to measure what has been learned.","a":false,"x":"Placement tests come before a course; end-of-course tests are achievement tests."}],"essays":[{"t":"\"Technology, including AI, will soon make the EFL teacher unnecessary.\" Discuss.","p":["What technology offers","Risks: plagiarism, over-reliance, inaccuracy","What teachers do that technology cannot","Technology changes the role rather than replacing it"]},{"t":"\"Teaching ESP requires a different approach from General English.\" Discuss.","p":["Needs-driven ESP: EAP, EOP","Differences: needs and genre analysis, materials","Similarities: principles of good teaching","The ESP teacher's role"]}]}]};
+</script>
+<script>
+{
+const D = window.APP, T = D.terms, WEEKS = D.weeks, EX = D.exams;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('tefl.' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('tefl.' + k, JSON.stringify(v)); }catch(e){} }
+};
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+T.forEach((t, i) => { t.id = i; t.n = norm(t.t + ' ' + t.d); const c = norm(t.t).replace(/^[^a-z0-9]+/, '')[0] || '#'; t.L = /[a-z]/.test(c) ? c.toUpperCase() : '#'; });
+const weekTitle = n => (WEEKS.find(w => w.n === n) || {}).title || '';
+let starred = new Set(store.get('star', []));
+let known = new Set(store.get('known', []));
+
+/* ---------- routing ---------- */
+const VIEWS = ['dictionary', 'flashcards', 'quiz', 'timeline', 'exams'];
+function route(){
+  const h = location.hash.replace('#', '');
+  const v = VIEWS.includes(h) ? h : 'dictionary';
+  VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === v ? 'page' : 'false'));
+  if(v === 'flashcards') renderFC();
+  if(v === 'quiz' && !quiz) renderQuizSetup();
+  if(v === 'exams' && !exam) renderExamList();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- decks ---------- */
+function deckOptions(sel){
+  let h = '<option value="all">All terms (' + T.length + ')</option><option value="s1">Semester 1</option><option value="s2">Semester 2</option><option value="star">★ Starred terms</option><option value="learning">Still learning (flashcards)</option>';
+  h += '<optgroup label="By week">' + WEEKS.map(w => '<option value="w' + w.n + '">Week ' + w.n + ' · ' + esc(w.title.split(':')[0]) + '</option>').join('') + '</optgroup>';
+  sel.innerHTML = h;
+}
+function deck(key){
+  if(key === 'all') return T;
+  if(key === 's1') return T.filter(t => t.w.some(w => w <= 16));
+  if(key === 's2') return T.filter(t => t.w.some(w => w > 16));
+  if(key === 'star') return T.filter(t => starred.has(t.id));
+  if(key === 'learning') return T.filter(t => !known.has(t.id));
+  if(key[0] === 'w'){ const n = +key.slice(1); return T.filter(t => t.w.includes(n)); }
+  return T;
+}
+
+/* ---------- dictionary ---------- */
+let filt = 'all', wk = 0, query = '';
+$('#weekSel').innerHTML = '<option value="0">Week…</option>' + WEEKS.map(w => '<option value="' + w.n + '">Week ' + w.n + ' · ' + esc(w.title.split(':')[0]) + '</option>').join('');
+function hl(text){
+  const t = esc(text); if(!query) return t;
+  const q = query.trim(); if(q.length < 2) return t;
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+  return t.replace(re, '<mark>$1</mark>');
+}
+function filtered(){
+  let a = T;
+  if(filt === 's1') a = a.filter(t => t.w.some(w => w <= 16));
+  else if(filt === 's2') a = a.filter(t => t.w.some(w => w > 16));
+  else if(filt === 'star') a = a.filter(t => starred.has(t.id));
+  if(wk) a = a.filter(t => t.w.includes(wk));
+  const q = norm(query.trim());
+  if(q){
+    const words = q.split(/\s+/);
+    a = a.filter(t => words.every(w => t.n.includes(w)));
+    a = a.slice().sort((x, y) => (norm(x.t).startsWith(q) ? 0 : norm(x.t).includes(q) ? 1 : 2) - (norm(y.t).startsWith(q) ? 0 : norm(y.t).includes(q) ? 1 : 2));
+  }
+  return a;
+}
+function renderDict(){
+  const a = filtered();
+  const letters = new Set(a.map(t => t.L));
+  $('#az').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(letters.has('#') ? ['#'] : []).map(L => '<button type="button" data-L="' + L + '"' + (letters.has(L) ? '' : ' disabled') + '>' + L + '</button>').join('');
+  const labels = {all: '', s1: ' in Semester 1', s2: ' in Semester 2', star: ' starred'};
+  $('#count').textContent = a.length + (a.length === 1 ? ' term' : ' terms') + (labels[filt] || '') + (wk ? ' · Week ' + wk + ': ' + weekTitle(wk) : '') + (query.trim() ? ' matching “' + query.trim() + '”' : '');
+  if(!a.length){
+    $('#list').innerHTML = '<div class="empty">' + (filt === 'star' && !starred.size ? 'No starred terms yet. Tap ☆ next to a term to keep it here.' : 'No term matches. Try a shorter word or clear the filters.') + '</div>';
+    return;
+  }
+  const grouped = !query.trim();
+  let html = '', last = '';
+  for(const t of a){
+    if(grouped && t.L !== last){ html += '<div class="letter" id="L-' + (t.L === '#' ? 'num' : t.L) + '">' + t.L + '</div>'; last = t.L; }
+    else if(!grouped && t.L !== last){ html += '<span id="L-' + (t.L === '#' ? 'num' : t.L) + '"></span>'; last = t.L; }
+    html += '<article class="entry"><h3>' + hl(t.t) + '</h3><p>' + hl(t.d) + '</p><div class="wk">' + t.w.map(w => '<button type="button" data-wk="' + w + '" title="' + esc(weekTitle(w)) + '">Week ' + w + '</button>').join('') + '</div>' +
+      '<button class="star" type="button" data-star="' + t.id + '" aria-pressed="' + starred.has(t.id) + '" aria-label="Star ' + esc(t.t) + '">' + (starred.has(t.id) ? '★' : '☆') + '</button></article>';
+  }
+  $('#list').innerHTML = html;
+}
+$('#q').addEventListener('input', e => { query = e.target.value; $('#qClear').hidden = !query; renderDict(); });
+$('#qClear').addEventListener('click', () => { query = ''; $('#q').value = ''; $('#qClear').hidden = true; renderDict(); $('#q').focus(); });
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if(!b) return;
+  filt = b.dataset.f;
+  document.querySelectorAll('#filters [data-f]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderDict();
+});
+$('#weekSel').addEventListener('change', e => { wk = +e.target.value; $('#weekChip').setAttribute('aria-pressed', wk ? 'true' : 'false'); renderDict(); });
+$('#az').addEventListener('click', e => {
+  const b = e.target.closest('[data-L]'); if(!b || b.disabled) return;
+  const el = document.getElementById('L-' + (b.dataset.L === '#' ? 'num' : b.dataset.L));
+  if(el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+$('#list').addEventListener('click', e => {
+  const s = e.target.closest('[data-star]');
+  if(s){ const id = +s.dataset.star; starred.has(id) ? starred.delete(id) : starred.add(id); store.set('star', [...starred]); s.setAttribute('aria-pressed', starred.has(id)); s.textContent = starred.has(id) ? '★' : '☆'; if(filt === 'star') renderDict(); return; }
+  const w = e.target.closest('[data-wk]');
+  if(w){ wk = +w.dataset.wk; $('#weekSel').value = wk; $('#weekChip').setAttribute('aria-pressed', 'true'); renderDict(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+});
+
+/* ---------- flashcards ---------- */
+deckOptions($('#fcDeck'));
+let fc = {key: store.get('fcDeck', 'w1'), order: [], i: 0, flipped: false, dir: store.get('fcDir', 'term')};
+$('#fcDeck').value = fc.key;
+function fcStart(){ fc.order = shuffle(deck(fc.key).map(t => t.id)); fc.i = 0; fc.flipped = false; }
+function renderFC(){
+  if(!fc.order.length && deck(fc.key).length) fcStart();
+  $('#fcDir').textContent = fc.dir === 'term' ? 'Term first' : 'Definition first';
+  const total = deck(fc.key).length, kn = deck(fc.key).filter(t => known.has(t.id)).length;
+  if(!total){ $('#fcBox').innerHTML = '<div class="card empty">This deck is empty. ' + (fc.key === 'star' ? 'Star some terms in the dictionary first.' : fc.key === 'learning' ? 'You know every term — well done!' : '') + '</div>'; return; }
+  if(fc.i >= fc.order.length){
+    $('#fcBox').innerHTML = '<div class="card qq" style="text-align:center"><div class="score">' + kn + '/' + total + '</div><p>terms in this deck marked “I know it”.</p><div class="row" style="justify-content:center"><button class="btn primary" data-fc="restart">Go through again</button><button class="btn" data-fc="learning">Only “still learning”</button></div></div>';
+    return;
+  }
+  const t = T[fc.order[fc.i]];
+  const front = fc.dir === 'term' ? '<div class="front">' + esc(t.t) + '</div>' : '<div class="back">' + esc(t.d) + '</div>';
+  const back = fc.dir === 'term' ? '<div class="back">' + esc(t.d) + '</div>' : '<div class="front">' + esc(t.t) + '</div>';
+  $('#fcBox').innerHTML = '<div class="fc" id="fcCard" role="button" tabindex="0" aria-label="Flashcard. Tap to flip.">' +
+    '<div class="side">' + (fc.flipped ? (fc.dir === 'term' ? 'DEFINITION' : 'TERM') : (fc.dir === 'term' ? 'TERM' : 'DEFINITION')) + ' · Week ' + t.w.join(', ') + '</div>' +
+    (fc.flipped ? back : front) + '<div class="hint">' + (fc.flipped ? 'Tap to see the front again' : 'Tap to flip') + '</div></div>' +
+    '<div class="fcbtns"><button class="btn again" data-fc="again">Still learning</button><button class="btn know" data-fc="know">I know it</button></div>' +
+    '<div class="prog"><i style="width:' + Math.round(fc.i / fc.order.length * 100) + '%"></i></div>' +
+    '<div class="fcmeta"><span>Card ' + (fc.i + 1) + ' of ' + fc.order.length + '</span><span>' + kn + ' of ' + total + ' known</span></div>';
+}
+$('#fcBox').addEventListener('click', e => {
+  if(e.target.closest('#fcCard')){ fc.flipped = !fc.flipped; renderFC(); return; }
+  const b = e.target.closest('[data-fc]'); if(!b) return;
+  const a = b.dataset.fc;
+  if(a === 'know' || a === 'again'){ const id = fc.order[fc.i]; a === 'know' ? known.add(id) : known.delete(id); store.set('known', [...known]); fc.i++; fc.flipped = false; renderFC(); }
+  if(a === 'restart'){ fcStart(); renderFC(); }
+  if(a === 'learning'){ fc.key = 'learning'; $('#fcDeck').value = 'learning'; store.set('fcDeck', fc.key); fcStart(); renderFC(); }
+});
+$('#fcBox').addEventListener('keydown', e => { if(e.target.id === 'fcCard' && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); fc.flipped = !fc.flipped; renderFC(); } });
+$('#fcDeck').addEventListener('change', e => { fc.key = e.target.value; store.set('fcDeck', fc.key); fcStart(); renderFC(); });
+$('#fcShuffle').addEventListener('click', () => { fcStart(); renderFC(); });
+$('#fcDir').addEventListener('click', () => { fc.dir = fc.dir === 'term' ? 'def' : 'term'; store.set('fcDir', fc.dir); fc.flipped = false; renderFC(); });
+
+/* ---------- quiz ---------- */
+let quiz = null;
+function renderQuizSetup(){
+  quiz = null;
+  const best = store.get('quizBest', null);
+  $('#quizBox').innerHTML = '<div class="card qsetup"><label>Deck<select id="qzDeck"></select></label>' +
+    '<label>Number of questions<select id="qzLen"><option>10</option><option>20</option><option>30</option></select></label>' +
+    '<label>Question type<select id="qzType"><option value="d2t">Read the definition → choose the term</option><option value="t2d">Read the term → choose the definition</option><option value="mix">Mixed</option></select></label>' +
+    '<div class="row"><button class="btn primary" id="qzGo" type="button">Start quiz</button>' + (best ? '<span class="muted">Best so far: ' + best + '%</span>' : '') + '</div></div>';
+  deckOptions($('#qzDeck')); $('#qzDeck').value = store.get('qzDeck', 's1');
+  $('#qzGo').addEventListener('click', startQuiz);
+}
+function startQuiz(){
+  const key = $('#qzDeck').value, len = +$('#qzLen').value, type = $('#qzType').value;
+  store.set('qzDeck', key);
+  let pool = deck(key);
+  if(pool.length < 4) pool = T;
+  const items = shuffle(pool).slice(0, Math.min(len, pool.length));
+  quiz = {i: 0, score: 0, wrong: [], qs: items.map(t => {
+    const mode = type === 'mix' ? (Math.random() < .5 ? 'd2t' : 't2d') : type;
+    const same = pool.filter(x => x.id !== t.id), base = same.length >= 3 ? same : T.filter(x => x.id !== t.id);
+    const opts = shuffle([t].concat(shuffle(base).slice(0, 3)));
+    return {t, mode, opts, ans: opts.indexOf(t), picked: null};
+  })};
+  renderQ();
+}
+function renderQ(){
+  if(quiz.i >= quiz.qs.length){
+    const pct = Math.round(quiz.score / quiz.qs.length * 100);
+    const best = store.get('quizBest', 0); if(pct > best) store.set('quizBest', pct);
+    $('#quizBox').innerHTML = '<div class="card qq"><div class="score">' + quiz.score + '/' + quiz.qs.length + '</div><p style="margin:6px 0 0">' + pct + '% · ' + (pct >= 80 ? 'Excellent work.' : pct >= 50 ? 'Good — review the terms below.' : 'Keep going: try the flashcards for this deck.') + '</p>' +
+      (quiz.wrong.length ? '<ul class="review">' + quiz.wrong.map(t => '<li><b class="serif">' + esc(t.t) + '</b> — ' + esc(t.d) + '</li>').join('') + '</ul>' : '') +
+      '<div class="row" style="margin-top:16px"><button class="btn primary" id="qzAgain">New quiz</button></div></div>';
+    $('#qzAgain').addEventListener('click', renderQuizSetup);
+    return;
+  }
+  const q = quiz.qs[quiz.i];
+  const prompt = q.mode === 'd2t' ? '<p class="prompt">' + esc(q.t.d) + '</p>' : '<p class="prompt term">' + esc(q.t.t) + '</p>';
+  const lab = q.mode === 'd2t' ? 'Which term matches this definition?' : 'Which definition matches this term?';
+  $('#quizBox').innerHTML = '<div class="card qq"><div class="qn">Question ' + (quiz.i + 1) + ' of ' + quiz.qs.length + ' · ' + lab + '</div>' + prompt +
+    '<div class="opts">' + q.opts.map((o, k) => '<button class="opt" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span' + (q.mode === 'd2t' ? ' class="serif" style="font-weight:700;font-size:17px"' : '') + '>' + esc(q.mode === 'd2t' ? o.t : o.d) + '</span></button>').join('') + '</div>' +
+    '<div id="qfb"></div><div class="prog"><i style="width:' + Math.round(quiz.i / quiz.qs.length * 100) + '%"></i></div></div>';
+}
+$('#quizBox').addEventListener('click', e => {
+  const b = e.target.closest('.opt[data-k]'); if(!b || !quiz) return;
+  const q = quiz.qs[quiz.i]; if(q.picked !== null) return;
+  q.picked = +b.dataset.k;
+  const ok = q.picked === q.ans; if(ok) quiz.score++; else quiz.wrong.push(q.t);
+  document.querySelectorAll('#quizBox .opt').forEach((x, k) => { x.disabled = true; if(k === q.ans) x.classList.add('right'); else if(k === q.picked) x.classList.add('wrong'); });
+  $('#qfb').innerHTML = '<p class="fb ' + (ok ? 'ok">Correct.' : 'no">Not quite — the answer is highlighted in green.') + '</p><button class="btn primary" id="qzNext" style="margin-top:6px">' + (quiz.i + 1 < quiz.qs.length ? 'Next question' : 'See my score') + '</button>';
+  $('#qzNext').addEventListener('click', () => { quiz.i++; renderQ(); });
+  $('#qzNext').focus();
+});
+
+/* ---------- timeline ---------- */
+const TL = [
+ {y: '1840s–1940s', n: 'Grammar-Translation Method', s: 'Classical-language teaching applied to modern languages', p: 'Seidenstücker, Ollendorff, Plötz', l: 'A system of rules found in written, literary texts.', r: 'Memorising rules and bilingual vocabulary; deductive grammar; translation as the main exercise.', t: 'Translation of literary passages · bilingual word lists · rules explained in the L1 · gap-fill and sentence exercises', g: 'Translation for quickly checking abstract words; contrastive awareness of L1 and L2.'},
+ {y: '1880s', n: 'The Reform Movement', s: 'Speech before writing; phonetics enters language teaching', p: 'Henry Sweet, Wilhelm Viëtor, Paul Passy (IPA, 1886)', l: 'Spoken language is primary; it can be described scientifically.', r: 'Hearing language before seeing it; grammar taught inductively in context.', t: 'Phonetic transcription · connected texts instead of isolated sentences', g: 'Phonemic script and pronunciation training.', ms: true},
+ {y: 'Late 1800s–1920s', n: 'Direct Method', s: 'No translation: meaning linked directly to objects and actions', p: 'Berlitz schools (from 1878), Gouin, Sauveur', l: 'Everyday spoken language.', r: 'Learning like a child learns its first language: association, imitation, induction.', t: 'Question–answer sessions in English only · realia, pictures and mime · inductive grammar · reading aloud', g: 'Teaching in English; realia and visuals; eliciting through questions.'},
+ {y: '1930s–1960s', n: 'Oral Approach / Situational Language Teaching', s: 'Structures presented and practised in situations', p: 'Harold Palmer, A.S. Hornby (UK)', l: 'Speech built from structures; vocabulary and structures graded and selected.', r: 'Habit formation through controlled practice in meaningful situations.', t: 'Situational presentation · controlled oral practice · drills · graded structures', g: 'The roots of PPP.'},
+ {y: '1950s–1960s', n: 'Audio-Lingual Method', s: 'Structural linguistics + behaviourism', p: 'Charles Fries, Robert Lado (USA); B.F. Skinner’s behaviourism', l: 'A system of structures (phonology, morphology, syntax) learned as patterns.', r: 'Stimulus–response–reinforcement: good habits through repetition; errors prevented.', t: 'Memorising dialogues · pattern drills (repetition, substitution, transformation, backchaining) · language laboratory', g: 'Short, purposeful drills for pronunciation and automaticity.'},
+ {y: '1959', n: 'Chomsky’s review of Skinner', s: 'Language learning is creative, not just habit formation', p: 'Noam Chomsky', l: 'An innate, rule-governed capacity (competence).', r: 'Learners form and test hypotheses; behaviourism cannot explain creativity.', t: '—', g: 'Opened the way to cognitive and communicative views of learning.', ms: true},
+ {y: '1960s–1977', n: 'Total Physical Response (TPR)', s: 'Listen and act before you speak', p: 'James Asher', l: 'Grammar-based, learned through imperatives.', r: 'Comprehension first; physical movement lowers anxiety and aids memory.', t: 'Commands: “Stand up, go to the door, open it” · role reversal when learners are ready', g: 'Very popular with young learners and beginners.'},
+ {y: '1963', n: 'The Silent Way', s: 'The teacher stays silent; learners discover', p: 'Caleb Gattegno', l: 'Sounds and structures to be discovered.', r: 'Discovery and problem-solving; learners responsible for their learning.', t: 'Cuisenaire rods · sound–colour charts · Fidel charts · minimal teacher modelling', g: 'Reducing teacher talk; learner self-correction.'},
+ {y: '1970s', n: 'Community Language Learning (CLL)', s: 'Teacher as counsellor; learning as a whole person', p: 'Charles Curran', l: 'A means of social communication.', r: 'Security, attention and reflection in a supportive group (humanistic).', t: 'Learners record their own conversation, with the teacher translating · transcription and analysis · reflection', g: 'Learner-generated material; attention to feelings.'},
+ {y: '1970s', n: 'Suggestopedia', s: 'Relaxation and suggestion remove barriers to learning', p: 'Georgi Lozanov', l: 'Vocabulary and texts in long dialogues.', r: 'Positive suggestion and a relaxed state lower psychological barriers.', t: 'Comfortable furniture · baroque music · long dialogues with translations · concerts and dramatisation', g: 'Attention to atmosphere and the affective filter.'},
+ {y: '1972', n: 'Hymes: communicative competence', s: 'Knowing a language means knowing how to use it appropriately', p: 'Dell Hymes; later Canale & Swain (1980)', l: 'Grammatical, sociolinguistic, discourse and strategic competence.', r: '—', t: '—', g: 'The theoretical base of CLT.', ms: true},
+ {y: '1970s–', n: 'Communicative Language Teaching (CLT)', s: 'Language as communication; meaning before form', p: 'Wilkins (Notional Syllabuses, 1976), Widdowson, Littlewood, Canale & Swain', l: 'A system for expressing meaning: functions and notions.', r: 'Learning by communicating: real purposes, information gaps, interaction.', t: 'Information-gap activities · role plays · pair and group work · authentic materials · fluency activities', g: 'The mainstream approach today.'},
+ {y: '1983', n: 'The Natural Approach', s: 'Comprehensible input and a low affective filter', p: 'Stephen Krashen & Tracy Terrell', l: 'Meaningful messages; vocabulary over grammar.', r: 'Acquisition from comprehensible input (i+1); learning has a limited role.', t: 'Lots of input · a silent period · tolerance of errors · games and visuals', g: 'Input, anxiety reduction and extensive reading/listening.'},
+ {y: '1987–1996', n: 'Task-Based Learning (TBL)', s: 'Learners do meaningful tasks; language focus comes after', p: 'N.S. Prabhu (Bangalore Project, 1987); Jane Willis (framework, 1996); Rod Ellis (2003)', l: 'A tool for achieving outcomes.', r: 'Learning through using language to complete tasks with a real outcome.', t: 'Pre-task → task cycle (task, planning, report) → language focus · gaps and outcomes', g: 'Strong influence on lesson design (Task–Teach–Task).'},
+ {y: '1993', n: 'The Lexical Approach', s: 'Language is grammaticalised lexis, not lexicalised grammar', p: 'Michael Lewis', l: 'Chunks: collocations, fixed expressions, sentence frames.', r: 'Noticing and recording chunks; exposure to lots of language.', t: 'Chunk noticing · collocation work · phrase notebooks', g: 'Teaching collocations and chunks.'},
+ {y: '1994', n: 'CLIL', s: 'Content and Language Integrated Learning', p: 'David Marsh (term, 1994)', l: 'A medium for learning subject content.', r: 'Language learned through meaningful content.', t: 'Subject lessons through English · scaffolding · content + language aims', g: 'Bilingual and ESP-oriented programmes.'},
+ {y: '1994–2006', n: 'The post-method condition', s: 'From choosing a method to building a context-sensitive pedagogy', p: 'B. Kumaravadivelu', l: '—', r: 'Particularity, practicality and possibility; principled eclecticism.', t: 'Teachers theorise from practice and adapt to their context', g: 'Reflective, context-sensitive teaching.', ms: true},
+ {y: '2000', n: 'Dogme ELT', s: 'Materials-light, conversation-driven teaching', p: 'Scott Thornbury', l: 'Emergent language from real conversation.', r: 'Learning through dialogue focused on learners’ own meanings.', t: 'Conversation-led lessons · working with emergent language', g: 'Reminder that learners are the richest resource.'},
+ {y: '2001 / 2020', n: 'The CEFR and its Companion Volume', s: 'Can-do statements, mediation and plurilingualism', p: 'Council of Europe', l: 'Action-oriented: learners as social agents.', r: '—', t: 'Can-do descriptors used for aims, materials and assessment', g: 'A common language for levels (A1–C2).', ms: true},
+];
+$('#tl').innerHTML = TL.map(e => '<li' + (e.ms ? ' class="ms"' : '') + '><div class="yr">' + esc(e.y).replace('–', '–<br>') + '</div><span class="dot"></span><details><summary><strong>' + esc(e.n) + '</strong><span>' + esc(e.s) + '</span></summary><div class="body"><dl>' +
+  [['Key people', e.p], ['View of language', e.l], ['View of learning', e.r], ['Typical techniques', e.t], ['What survives today', e.g]].filter(x => x[1] && x[1] !== '—').map(x => '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>').join('') + '</dl></div></details></li>').join('');
+
+/* ---------- mock exams ---------- */
+let exam = null;
+const bestEx = () => store.get('exBest', {});
+function renderExamList(){
+  exam = null;
+  const b = bestEx();
+  const card = e => '<button class="exc" data-ex="' + e.id + '"><strong>' + esc(e.title) + '</strong><span>' + esc(e.covers) + '</span>' + (b[e.id] != null ? '<em>Best: ' + b[e.id] + '/10</em>' : '<span>10 questions + 2 essay topics</span>') + '</button>';
+  $('#exBox').innerHTML = '<h2 class="vt serif">Mock exams</h2><p class="lede">Exercises 1 and 2 of the twelve course exams (multiple choice and true/false), marked automatically, plus the essay topics with the key points a good answer covers.</p>' +
+    '<div class="row"><button class="btn primary" data-ex="random">Random practice: 10 questions from all exams</button></div>' +
+    '<div class="semh">Semester 1</div><div class="exgrid">' + EX.filter(e => e.sem === 1).map(card).join('') + '</div>' +
+    '<div class="semh">Semester 2</div><div class="exgrid">' + EX.filter(e => e.sem === 2).map(card).join('') + '</div>' +
+    '<p class="note">The scenario and short-task exercises need a teacher to mark them, so they are only in the printed exam papers.</p>';
+}
+function openExam(id){
+  let src;
+  if(id === 'random'){
+    const mcq = shuffle(EX.flatMap(e => e.mcq)).slice(0, 6), tf = shuffle(EX.flatMap(e => e.tf)).slice(0, 4);
+    src = {id: 'random', title: 'Random practice', covers: 'Questions drawn from all twelve exams', mcq, tf, essays: []};
+  } else src = EX.find(e => e.id === +id);
+  exam = {src, done: false,
+    mcq: src.mcq.map(m => { const o = shuffle(m.o); return {q: m.q, o, ans: o.indexOf(m.o[0]), pick: null}; }),
+    tf: src.tf.map(t => ({s: t.s, a: t.a, x: t.x, pick: null}))};
+  renderExam(); window.scrollTo(0, 0);
+}
+function renderExam(){
+  const e = exam, s = e.src;
+  let score = 0;
+  if(e.done){ e.mcq.forEach(m => { if(m.pick === m.ans) score++; }); e.tf.forEach(t => { if(t.pick === t.a) score++; }); }
+  let h = '<div class="exhead"><div><h2 class="vt serif">' + esc(s.title) + '</h2><p class="lede" style="margin:0">' + esc(s.covers) + '</p></div><button class="btn" data-ex="back">← All exams</button></div>';
+  if(e.done) h += '<div class="card result"><div class="score">' + score + '/10</div><div>' + (score >= 8 ? 'Very good. ' : score >= 5 ? 'A pass — check the explanations below. ' : 'Review the explanations, then try again. ') + '<br><button class="btn" data-ex="retry" style="margin-top:8px">Try again</button></div></div>';
+  h += '<div class="part">Exercise 1 · Multiple choice <span>6 questions</span></div>';
+  h += e.mcq.map((m, i) => '<div class="card eq"><p><b>' + (i + 1) + '.</b> ' + esc(m.q) + '</p><div class="opts">' + m.o.map((o, k) => {
+    let cls = 'opt'; if(e.done){ if(k === m.ans) cls += ' right'; else if(k === m.pick) cls += ' wrong'; }
+    return '<button class="' + cls + '" data-m="' + i + '" data-k="' + k + '" aria-pressed="' + (m.pick === k) + '"' + (e.done ? ' disabled' : '') + '><b>' + 'abcd'[k] + '</b><span>' + esc(o) + '</span></button>';
+  }).join('') + '</div></div>').join('');
+  h += '<div class="part">Exercise 2 · True or false? <span>4 statements</span></div>';
+  h += e.tf.map((t, i) => {
+    const bt = (val, lab) => { let cls = ''; if(e.done){ if(val === t.a) cls = 'right'; else if(t.pick === val) cls = 'wrong'; } return '<button class="' + cls + '" data-t="' + i + '" data-val="' + val + '" aria-pressed="' + (t.pick === val) + '"' + (e.done ? ' disabled' : '') + '>' + lab + '</button>'; };
+    return '<div class="card eq"><p><b>' + (i + 1) + '.</b> ' + esc(t.s) + '</p><div class="tfb">' + bt(true, 'True') + bt(false, 'False') + '</div>' + (e.done ? '<p class="expl"><b>' + (t.a ? 'True' : 'False') + '.</b> ' + esc(t.x) + '</p>' : '') + '</div>';
+  }).join('');
+  if(!e.done){
+    const answered = e.mcq.filter(m => m.pick !== null).length + e.tf.filter(t => t.pick !== null).length;
+    h += '<div class="row" style="margin-top:16px"><button class="btn primary" data-ex="submit"' + (answered < 10 ? ' disabled' : '') + '>Submit and see my score</button><span class="muted">' + answered + ' of 10 answered</span></div>';
+  }
+  if(s.essays.length){
+    h += '<div class="part">Essay topics <span>practise planning an answer</span></div>';
+    h += s.essays.map((x, i) => '<div class="card essay"><p style="margin:0"><b>Topic ' + 'AB'[i] + '.</b> ' + esc(x.t) + '</p><details><summary>Show the key points</summary><ul>' + x.p.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></details></div>').join('');
+  }
+  $('#exBox').innerHTML = h;
+}
+$('#exBox').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if(!b) return;
+  if(b.dataset.ex){
+    const a = b.dataset.ex;
+    if(a === 'back') return renderExamList();
+    if(a === 'retry') return openExam(exam.src.id);
+    if(a === 'submit'){
+      exam.done = true;
+      if(exam.src.id !== 'random'){ let sc = 0; exam.mcq.forEach(m => { if(m.pick === m.ans) sc++; }); exam.tf.forEach(t => { if(t.pick === t.a) sc++; }); const bb = bestEx(); if(bb[exam.src.id] == null || sc > bb[exam.src.id]){ bb[exam.src.id] = sc; store.set('exBest', bb); } }
+      renderExam(); window.scrollTo({top: 0, behavior: 'smooth'}); return;
+    }
+    return openExam(a);
+  }
+  if(!exam || exam.done) return;
+  if(b.dataset.m != null){ exam.mcq[+b.dataset.m].pick = +b.dataset.k; }
+  else if(b.dataset.t != null){ exam.tf[+b.dataset.t].pick = b.dataset.val === 'true'; }
+  else return;
+  const y = window.scrollY; renderExam(); window.scrollTo(0, y);
+});
+
+/* ---------- install + offline ---------- */
+let deferred = null;
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+function openSheet(){
+  $('#insNative').innerHTML = deferred ? '<div class="row" style="margin:14px 0 0"><button class="btn primary" id="insNow" type="button">Install now</button></div>' : '';
+  if(deferred) $('#insNow').addEventListener('click', async () => { deferred.prompt(); try{ await deferred.userChoice; }catch(e){} deferred = null; closeSheet(); });
+  $('#installSheet').hidden = false; $('#insClose').focus();
+}
+function closeSheet(){ $('#installSheet').hidden = true; }
+$('#installBtn').addEventListener('click', openSheet);
+$('#insClose').addEventListener('click', closeSheet);
+$('#installSheet').addEventListener('click', e => { if(e.target.id === 'installSheet') closeSheet(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
+if(standalone()) $('#installBtn').hidden = true;
+function net(){ $('#netStatus').textContent = navigator.onLine ? '' : 'Offline'; }
+window.addEventListener('online', net); window.addEventListener('offline', net); net();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  try{
+    navigator.serviceWorker.register('sw.js').then(() => { if(navigator.onLine) $('#netStatus').textContent = 'Works offline'; }).catch(() => {});
+  }catch(e){}
+}
+
+renderDict();
+route();
+}
+</script>
+</body>
+</html>
