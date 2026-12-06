@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TEFL Dictionary</title>
 <meta name="description" content="Offline dictionary, flashcards, quizzes, methods timeline and mock exams for the Master 1 TEFL course.">
-<meta name="theme-color" content="#1F4E5F">
+<meta name="theme-color" content="#1A2D58">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TEFL Dictionary">
@@ -35,9 +35,9 @@ button{cursor:pointer}
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
-:root[data-theme=dark] .top{background:#12313A}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .top{background:#12313A}}
+.top{position:sticky;top:0;z-index:20;background:#1A2D58;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+:root[data-theme=dark] .top{background:#14223F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .top{background:#14223F}}
 .top-row{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;flex:1}
 .brand svg{flex:none}
@@ -51,8 +51,8 @@ button{cursor:pointer}
 <header class="top">
   <div class="top-row">
     <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#fff" fill-opacity=".12"/><path d="M17 9 6 7.5v17L17 26z" fill="#FAF7F0"/><path d="M17 9l11-1.5v17L17 26z" fill="#ECE6D8"/><path d="M24.5 6h2.6v7.5l-1.3-1.1-1.3 1.1z" fill="#D4902F"/></svg>
-      <div><h1 class="serif">TEFL Dictionary</h1><small>Master 1 Didactics · University Center of Barika</small></div>
+      <img src="icons/logo-96.png" width="40" height="40" alt="" style="border-radius:9px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.25)">
+      <div><h1 class="serif">TEFL Dictionary</h1><small>Master One Didactics · University Center of Barika</small></div>
     </div>
     <span class="status" id="netStatus"></span>
     <button class="ibtn" id="installBtn" type="button">Install</button>
@@ -266,6 +266,11 @@ mark{background:var(--amber2);color:inherit;border-radius:3px;padding:0 1px}
   <div id="exBox"></div>
 </section>
 
+<style>
+.credit{margin:36px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft);text-align:center;line-height:1.5}
+.credit b{font-weight:600}
+</style>
+<footer class="credit">Created by <b>Dr. DJARI Walid</b> · TEFL, Master One · University Center of Barika</footer>
 </main>
 </div>
 
@@ -289,6 +294,7 @@ mark{background:var(--amber2);color:inherit;border-radius:3px;padding:0 1px}
     <h3>iPhone (Safari)</h3>
     <ol><li>Open this page’s link in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
     <p class="note">Open the app once while you are online; after that it works offline. Your stars, flashcard progress and best scores are saved on your phone only.</p>
+    <p class="note" style="margin-top:6px">TEFL Dictionary · created by Dr. DJARI Walid</p>
     <div class="row" style="margin-top:16px"><button class="btn primary" id="insClose" type="button">Got it</button></div>
   </div>
 </div>
